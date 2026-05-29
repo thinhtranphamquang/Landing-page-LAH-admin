@@ -1,15 +1,27 @@
 export const navItems = [
-  { id: "dashboard", label: "Dashboard", href: "/admin" },
-  { id: "music", label: "Manage Music", href: "/admin/music" },
-  { id: "news", label: "Manage News", href: "/admin/news" },
-  { id: "video", label: "Manage Video", href: "/admin/video" },
-  { id: "store", label: "Manage Store", href: "/admin/store" },
-  { id: "tour", label: "Manage Tour", href: "/admin/tour" },
+  { id: "dashboard", label: "Dashboard", href: "/admin", icon: "DB", kicker: "ManageMusic", searchPlaceholder: "Search content" },
+  { id: "news", label: "News", href: "/admin/news", icon: "NW", kicker: "ManageMusic", searchPlaceholder: "Search database" },
+  { id: "music", label: "Music", href: "/admin/music", icon: "MS", kicker: "ManageMusic", searchPlaceholder: "Search releases" },
+  { id: "video", label: "Video", href: "/admin/video", icon: "VD", kicker: "ManageMusic", searchPlaceholder: "Search content" },
+  { id: "tour", label: "Tour", href: "/admin/tour", icon: "TR", kicker: "ManageMusic", searchPlaceholder: "Search venue or city" },
+  { id: "profile", label: "Profile", href: "/admin/profile", icon: "PF", kicker: "ManageProfile", searchPlaceholder: "Search profile" },
+  { id: "newsletter", label: "Newsletter", href: "/admin/newsletter", icon: "NL", kicker: "ManageNewsletter", searchPlaceholder: "Search subscribers" },
+  { id: "store", label: "Store", href: "/admin/store", icon: "ST", kicker: "ManageMusic", searchPlaceholder: "Search catalog" },
+  { id: "settings", label: "Settings", href: "/admin/settings", icon: "SG", kicker: "ManageSettings", searchPlaceholder: "Search settings" },
 ];
 
 export const defaultCredentials = {
   email: "admin@lah.local",
   password: "lah-admin",
+};
+
+export const profileData = {
+  publicName: "LEE ANH HUY",
+  location: "HO CHI MINH CITY / GLOBAL",
+  genreTags: "NEO-SOUL, NOIR, MINIMAL",
+  contact: "MGM@LAH.MANAGEMENT",
+  biography:
+    "Lee Anh Huy is a voice defined by contrast: cinematic guitar textures, intimate vocal details, and a visual language built around stillness.\n\nThe current release cycle frames each song as a gallery object, pairing performance, architecture, and restrained digital storytelling.\n\nThe artist profile is curated for public-facing biography modules, press kits, live assets, and store campaigns.",
 };
 
 export const dashboardCards = [
@@ -68,7 +80,7 @@ export const moduleConfigs = {
   music: {
     title: "Manage Music",
     eyebrow: "Catalog",
-    description: "Manage the landing page music shelf by release type: ALBUM, SINGLE & EP, COMPILATION, and MOVIE.",
+    description: "Manage the landing page music shelf by release type: ALBUM, SINGLE & EP, COMPILATION, MOVIE, and OTHER.",
     addLabel: "Add New Music",
     storageKey: "lah-admin-music",
     columns: [
@@ -84,7 +96,7 @@ export const moduleConfigs = {
         key: "releaseType",
         label: "Release Type",
         type: "select",
-        options: ["ALBUM", "SINGLE & EP", "COMPILATION", "MOVIE"],
+        options: ["ALBUM", "SINGLE & EP", "COMPILATION", "MOVIE", "OTHER"],
         required: true,
       },
       { key: "platform", label: "Platform", type: "text", required: true },
