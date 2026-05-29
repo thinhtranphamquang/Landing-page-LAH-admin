@@ -1,123 +1,250 @@
 export const navItems = [
-  { id: "overview", label: "Overview", href: "/admin" },
-  { id: "music", label: "Music", href: "/admin/music" },
-  { id: "store", label: "Store", href: "/admin/store" },
-  { id: "news", label: "News", href: "/admin/news" },
+  { id: "dashboard", label: "Dashboard", href: "/admin" },
+  { id: "music", label: "Manage Music", href: "/admin/music" },
+  { id: "news", label: "Manage News", href: "/admin/news" },
+  { id: "video", label: "Manage Video", href: "/admin/video" },
+  { id: "store", label: "Manage Store", href: "/admin/store" },
+  { id: "tour", label: "Manage Tour", href: "/admin/tour" },
 ];
 
-export const metrics = [
-  { label: "Monthly streams", value: "1.28M", delta: "+18.4%", tone: "positive" },
-  { label: "Store revenue", value: "$42.8K", delta: "+9.1%", tone: "positive" },
-  { label: "Orders pending", value: "128", delta: "24 urgent", tone: "warning" },
-  { label: "Newsletter list", value: "84.2K", delta: "+2.6K", tone: "positive" },
+export const defaultCredentials = {
+  email: "admin@lah.local",
+  password: "lah-admin",
+};
+
+export const dashboardCards = [
+  { label: "Published music", value: "18", note: "4 release types" },
+  { label: "Active news", value: "12", note: "YYYY.MM.DD format" },
+  { label: "Store products", value: "24", note: "Music and merch" },
+  { label: "Upcoming shows", value: "6", note: "Tour schedule" },
 ];
 
-export const activityItems = [
-  { label: "Pre: Prema vinyl campaign", meta: "Store campaign", status: "Live" },
-  { label: "Mr Giot video premiere", meta: "Video release", status: "Scheduled" },
-  { label: "ZhongSin press recap", meta: "News article", status: "Draft" },
-  { label: "Digital bundle price check", meta: "Store audit", status: "Review" },
+export const recentActivity = [
+  { title: "Pre: Prema marked as NEW VIDEO", area: "Video", status: "Published" },
+  { title: "Tour details updated for Pre: Prema Tour", area: "Tour", status: "Updated" },
+  { title: "Vinyl stock adjusted in MUSIC category", area: "Store", status: "Review" },
+  { title: "Press article queued for landing page", area: "News", status: "Draft" },
 ];
 
-export const musicItems = [
-  {
-    title: "Giot nuoc mat cuoi",
-    type: "Official Release",
-    platform: "YouTube",
-    status: "Published",
-    streams: "418K",
-    date: "2026.03.27",
+export const moduleConfigs = {
+  music: {
+    title: "Manage Music",
+    eyebrow: "Catalog",
+    description: "Manage the landing page music shelf by release type: ALBUM, SINGLE & EP, COMPILATION, and MOVIE.",
+    addLabel: "Add New Music",
+    storageKey: "lah-admin-music",
+    columns: [
+      { key: "title", label: "Title" },
+      { key: "releaseType", label: "Type" },
+      { key: "platform", label: "Platform" },
+      { key: "status", label: "Status" },
+      { key: "date", label: "Date" },
+    ],
+    fields: [
+      { key: "title", label: "Title", type: "text", required: true },
+      {
+        key: "releaseType",
+        label: "Release Type",
+        type: "select",
+        options: ["ALBUM", "SINGLE & EP", "COMPILATION", "MOVIE"],
+        required: true,
+      },
+      { key: "platform", label: "Platform", type: "text", required: true },
+      { key: "streamUrl", label: "Stream URL", type: "url" },
+      { key: "status", label: "Status", type: "select", options: ["Draft", "Scheduled", "Published"], required: true },
+      { key: "date", label: "Release Date", type: "date", required: true },
+    ],
+    initialItems: [
+      {
+        id: "music-1",
+        title: "Pre: Prema",
+        releaseType: "ALBUM",
+        platform: "Spotify / YouTube",
+        streamUrl: "https://www.youtube.com/",
+        status: "Scheduled",
+        date: "2026.06.14",
+      },
+      {
+        id: "music-2",
+        title: "Giot nuoc mat cuoi",
+        releaseType: "SINGLE & EP",
+        platform: "YouTube",
+        streamUrl: "https://www.youtube.com/",
+        status: "Published",
+        date: "2026.03.27",
+      },
+      {
+        id: "music-3",
+        title: "Live Session Collection",
+        releaseType: "COMPILATION",
+        platform: "YouTube",
+        streamUrl: "https://www.youtube.com/",
+        status: "Draft",
+        date: "2026.07.02",
+      },
+    ],
   },
-  {
-    title: "I Played Carmen",
-    type: "Live Performance",
-    platform: "YouTube",
-    status: "Published",
-    streams: "192K",
-    date: "2026.02.18",
+  news: {
+    title: "Manage News",
+    eyebrow: "Editorial",
+    description: "Create and maintain news articles. Dates are normalized to YYYY.MM.DD before saving.",
+    addLabel: "Add New News",
+    storageKey: "lah-admin-news",
+    columns: [
+      { key: "title", label: "Headline" },
+      { key: "source", label: "Source" },
+      { key: "date", label: "Date" },
+      { key: "status", label: "Status" },
+    ],
+    fields: [
+      { key: "title", label: "Headline", type: "text", required: true },
+      { key: "source", label: "Source", type: "text", required: true },
+      { key: "url", label: "Article URL", type: "url" },
+      { key: "date", label: "Publish Date", type: "date", required: true },
+      { key: "status", label: "Status", type: "select", options: ["Draft", "Scheduled", "Published"], required: true },
+      { key: "summary", label: "Summary", type: "textarea" },
+    ],
+    initialItems: [
+      {
+        id: "news-1",
+        title: "Lee Anh Huy announces Pre: Prema release cycle",
+        source: "Official",
+        url: "#",
+        date: "2026.05.21",
+        status: "Published",
+        summary: "Official announcement for the current release era.",
+      },
+      {
+        id: "news-2",
+        title: "Gala performance recap",
+        source: "Thanh Nien",
+        url: "#",
+        date: "2026.05.10",
+        status: "Published",
+        summary: "Press recap for international performance coverage.",
+      },
+    ],
   },
-  {
-    title: "Pre: Prema",
-    type: "Digital Release",
-    platform: "Spotify",
-    status: "Scheduled",
-    streams: "Pre-save",
-    date: "2026.06.14",
+  video: {
+    title: "Manage Video",
+    eyebrow: "Visuals",
+    description: "Manage official music videos and teaser metadata, including the NEW VIDEO label.",
+    addLabel: "Add New Video",
+    storageKey: "lah-admin-video",
+    columns: [
+      { key: "title", label: "Title" },
+      { key: "label", label: "Label" },
+      { key: "videoUrl", label: "Video URL" },
+      { key: "status", label: "Status" },
+    ],
+    fields: [
+      { key: "title", label: "Title", type: "text", required: true },
+      { key: "label", label: "Label", type: "select", options: ["NEW VIDEO", "FEATURED", "ARCHIVE"], required: true },
+      { key: "videoUrl", label: "Video URL", type: "url", required: true },
+      { key: "teaserUrl", label: "Teaser URL", type: "url" },
+      { key: "status", label: "Status", type: "select", options: ["Draft", "Scheduled", "Published"], required: true },
+    ],
+    initialItems: [
+      {
+        id: "video-1",
+        title: "It's Alright",
+        label: "NEW VIDEO",
+        videoUrl: "https://www.youtube.com/",
+        teaserUrl: "/videos/lah-video-teaser.mp4",
+        status: "Published",
+      },
+      {
+        id: "video-2",
+        title: "Prema",
+        label: "FEATURED",
+        videoUrl: "https://www.youtube.com/",
+        teaserUrl: "/videos/lah-video-teaser.mp4",
+        status: "Scheduled",
+      },
+    ],
   },
-  {
-    title: "Exit Sign",
-    type: "YouTube Release",
-    platform: "YouTube",
-    status: "Draft",
-    streams: "-",
-    date: "2026.07.02",
+  store: {
+    title: "Manage Store",
+    eyebrow: "Commerce",
+    description: "Manage products for the two public store categories: MUSIC and MERCH.",
+    addLabel: "Add New Store Item",
+    storageKey: "lah-admin-store",
+    columns: [
+      { key: "title", label: "Product" },
+      { key: "category", label: "Category" },
+      { key: "type", label: "Type" },
+      { key: "price", label: "Price" },
+      { key: "status", label: "Status" },
+    ],
+    fields: [
+      { key: "title", label: "Product Title", type: "text", required: true },
+      { key: "category", label: "Category", type: "select", options: ["MUSIC", "MERCH"], required: true },
+      { key: "type", label: "Type", type: "text", required: true },
+      { key: "price", label: "Price", type: "number", required: true },
+      { key: "stock", label: "Stock", type: "text" },
+      { key: "status", label: "Status", type: "select", options: ["Draft", "Live", "Pre-order", "Low stock"], required: true },
+    ],
+    initialItems: [
+      {
+        id: "store-1",
+        title: "Pre: Prema Vinyl",
+        category: "MUSIC",
+        type: "VINYL",
+        price: "29.99",
+        stock: "214",
+        status: "Pre-order",
+      },
+      {
+        id: "store-2",
+        title: "Signature Hoodie",
+        category: "MERCH",
+        type: "APPAREL",
+        price: "62.00",
+        stock: "88",
+        status: "Pre-order",
+      },
+    ],
   },
-];
-
-export const storeProducts = [
-  {
-    title: "Pre: Prema",
-    type: "VINYL",
-    category: "Music",
-    price: "$29.99",
-    stock: "214",
-    status: "Pre-order",
+  tour: {
+    title: "Manage Tour",
+    eyebrow: "Shows",
+    description: "Manage UPCOMING SHOWS, tour names such as Pre: Prema Tour, and the public Details action.",
+    addLabel: "Add New Tour",
+    storageKey: "lah-admin-tour",
+    columns: [
+      { key: "tourName", label: "Tour" },
+      { key: "city", label: "City" },
+      { key: "venue", label: "Venue" },
+      { key: "date", label: "Date" },
+      { key: "detailsLabel", label: "CTA" },
+    ],
+    fields: [
+      { key: "tourName", label: "Tour Name", type: "text", required: true },
+      { key: "city", label: "City", type: "text", required: true },
+      { key: "venue", label: "Venue", type: "text", required: true },
+      { key: "date", label: "Show Date", type: "date", required: true },
+      { key: "detailsLabel", label: "Details Button", type: "text", required: true },
+      { key: "detailsUrl", label: "Details URL", type: "url" },
+    ],
+    initialItems: [
+      {
+        id: "tour-1",
+        tourName: "Pre: Prema Tour",
+        city: "Ho Chi Minh City",
+        venue: "LAH Studio Hall",
+        date: "2026.07.18",
+        detailsLabel: "Details",
+        detailsUrl: "#",
+      },
+      {
+        id: "tour-2",
+        tourName: "Pre: Prema Tour",
+        city: "Singapore",
+        venue: "Esplanade Annexe",
+        date: "2026.08.02",
+        detailsLabel: "Details",
+        detailsUrl: "#",
+      },
+    ],
   },
-  {
-    title: "Pre: Prema",
-    type: "DIGITAL",
-    category: "Music",
-    price: "$9.99",
-    stock: "Unlimited",
-    status: "Live",
-  },
-  {
-    title: "Signature Hoodie",
-    type: "APPAREL",
-    category: "Merch",
-    price: "$62.00",
-    stock: "88",
-    status: "Pre-order",
-  },
-  {
-    title: "Tour Poster Set",
-    type: "PRINT",
-    category: "Merch",
-    price: "$24.00",
-    stock: "46",
-    status: "Low stock",
-  },
-];
-
-export const newsItems = [
-  {
-    title: "Lee Anh Huy announces new release cycle",
-    source: "Official",
-    date: "2026.05.21",
-    status: "Published",
-  },
-  {
-    title: "Gala music performance recap",
-    source: "Thanh Nien",
-    date: "2026.05.10",
-    status: "Published",
-  },
-  {
-    title: "Visual campaign notes for Pre: Prema",
-    source: "Editorial",
-    date: "2026.06.01",
-    status: "Draft",
-  },
-  {
-    title: "Newsletter early access window",
-    source: "CRM",
-    date: "2026.06.08",
-    status: "Scheduled",
-  },
-];
-
-export const orderQueue = [
-  { id: "LAH-1048", customer: "Minh Tran", item: "Pre: Prema VINYL", total: "$29.99", status: "Payment review" },
-  { id: "LAH-1047", customer: "Anna Lee", item: "Signature Hoodie", total: "$62.00", status: "Packing" },
-  { id: "LAH-1046", customer: "Huy Nguyen", item: "Digital Bundle", total: "$9.99", status: "Delivered" },
-];
+};
