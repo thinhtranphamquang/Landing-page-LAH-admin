@@ -1,5 +1,13 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { dashboardCards, defaultCredentials, moduleConfigs, navItems, recentActivity } from "./data/adminData";
+import {
+  dashboardCards,
+  defaultCredentials,
+  moduleConfigs,
+  navItems,
+  recentActivity,
+  storeOrders,
+  storeReport,
+} from "./data/adminData";
 
 const AUTH_STORAGE_KEY = "lah-admin-authenticated";
 
@@ -179,7 +187,28 @@ function AppShell({ activePage, onNavigate, onLogout, children }) {
         </div>
       </aside>
 
-      <div className="admin-workspace">{children}</div>
+      <div className="admin-main">
+        <header className="admin-global-topbar">
+          <div className="search-control">
+            <span aria-hidden="true">Search</span>
+            <input type="search" placeholder="Search content..." />
+          </div>
+          <div className="topbar-user">
+            <button type="button" aria-label="Notifications">
+              !
+            </button>
+            <button type="button" aria-label="Help">
+              ?
+            </button>
+            <div>
+              <strong>Admin User</strong>
+              <small>Super Admin</small>
+            </div>
+            <span className="avatar-mark">LA</span>
+          </div>
+        </header>
+        <div className="admin-workspace">{children}</div>
+      </div>
     </div>
   );
 }
@@ -310,6 +339,137 @@ function DataTable({ config, items, onEdit, onDelete }) {
         </tbody>
       </table>
     </div>
+  );
+}
+
+function StatusPill({ status }) {
+  return <span className={`status-pill is-${status.toLowerCase().replaceAll(" ", "-")}`}>{status}</span>;
+}
+
+function StoreProductImage({ item }) {
+  if (item.imageUrl) {
+    return <img src={item.imageUrl} alt={`${item.title} ${item.type}`} loading="lazy" />;
+  }
+
+  return (
+    <div className="product-placeholder" aria-label={`${item.title} ${item.type}`}>
+      <span>{item.category}</span>
+      <strong>{item.title.slice(0, 2).toUpperCase()}</strong>
+    </div>
+  );
+}
+
+function StoreProductCard({ item, onEdit, onDelete }) {
+  const price = Number(item.price || 0);
+
+  return (
+    <article className="store-product-card">
+      <div className="store-product-media">
+        <StoreProductImage item={item} />
+        <span className="store-category-badge">{item.category}</span>
+      </div>
+      <div className="store-product-body">
+        <div className="store-product-heading">
+          <div>
+            <h3>{item.title}</h3>
+            <p>{item.type}</p>
+          </div>
+          <strong>${price.toFixed(2)}</strong>
+        </div>
+        <div className="store-product-meta">
+          <span>{item.stock === "Unlimited" ? "Unlimited" : `In Stock: ${item.stock}`}</span>
+          <StatusPill status={item.status} />
+        </div>
+        <div className="store-product-actions">
+          <button type="button" className="icon-action" onClick={() => onEdit(item)}>
+            Edit
+          </button>
+          <button type="button" className="icon-action is-danger" onClick={() => onDelete(item)}>
+            Delete
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function StoreReports({ products }) {
+  const totalValue = products.reduce((total, item) => {
+    const stock = item.stock === "Unlimited" ? 100 : Number(item.stock || 0);
+    return total + Number(item.price || 0) * stock;
+  }, 0);
+
+  return (
+    <section className="store-report-grid">
+      <article className="store-total-card">
+        <p className="section-index">Total Value</p>
+        <h2>${totalValue.toLocaleString(undefined, { maximumFractionDigits: 2 })}</h2>
+        <span>Inventory estimate</span>
+      </article>
+      <article className="admin-panel report-panel">
+        <header className="panel-header">
+          <div>
+            <p className="section-index">Sales Report</p>
+            <h2>Store Signals</h2>
+          </div>
+        </header>
+        <div className="report-bars">
+          {storeReport.map((item) => (
+            <div className="report-row" key={item.label}>
+              <div>
+                <strong>{item.label}</strong>
+                <span>{item.amount}</span>
+              </div>
+              <div className="report-track">
+                <span style={{ width: `${item.value}%` }} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </article>
+    </section>
+  );
+}
+
+function RecentOrdersTable() {
+  return (
+    <section className="admin-panel recent-orders-panel">
+      <header className="panel-header">
+        <div>
+          <p className="section-index">Orders</p>
+          <h2>Recent Orders</h2>
+        </div>
+        <button type="button" className="text-button">
+          View All Sales
+        </button>
+      </header>
+      <div className="table-shell">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Product</th>
+              <th>Customer</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {storeOrders.map((order) => (
+              <tr key={order.id}>
+                <td>{order.id}</td>
+                <td>{order.product}</td>
+                <td>{order.customer}</td>
+                <td>{order.amount}</td>
+                <td>
+                  <StatusPill status={order.status} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }
 
@@ -482,6 +642,128 @@ function ManagePage({ pageKey, items, setItems, showToast }) {
   );
 }
 
+function ManageStorePage({ items, setItems, showToast }) {
+  const config = moduleConfigs.store;
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [mode, setMode] = useState("add");
+  const [draft, setDraft] = useState(() => createEmptyItem(config.fields));
+  const [pendingDelete, setPendingDelete] = useState(null);
+  const [category, setCategory] = useState("ALL");
+  const [sortMode, setSortMode] = useState("latest");
+
+  const filteredItems = useMemo(() => {
+    const filtered = category === "ALL" ? items : items.filter((item) => item.category === category);
+    return [...filtered].sort((a, b) => {
+      if (sortMode === "price-low") return Number(a.price) - Number(b.price);
+      if (sortMode === "price-high") return Number(b.price) - Number(a.price);
+      if (sortMode === "stock") return Number(b.stock === "Unlimited" ? 9999 : b.stock) - Number(a.stock === "Unlimited" ? 9999 : a.stock);
+      return 0;
+    });
+  }, [category, items, sortMode]);
+
+  const openAddForm = () => {
+    setMode("add");
+    setDraft({ ...createEmptyItem(config.fields), imageUrl: "" });
+    setIsFormOpen(true);
+  };
+
+  const openEditForm = (item) => {
+    setMode("edit");
+    setDraft(item);
+    setIsFormOpen(true);
+  };
+
+  const persistItems = (nextItems, message) => {
+    setItems(nextItems);
+    writeItems(config, nextItems);
+    showToast(message);
+  };
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    if (mode === "edit") {
+      persistItems(
+        items.map((item) => (item.id === draft.id ? draft : item)),
+        "Store product updated successfully.",
+      );
+    } else {
+      persistItems([{ ...draft, id: `store-${Date.now()}` }, ...items], "Store product added successfully.");
+    }
+    setIsFormOpen(false);
+  };
+
+  const confirmDelete = () => {
+    persistItems(
+      items.filter((item) => item.id !== pendingDelete.id),
+      "Store product deleted successfully.",
+    );
+    setPendingDelete(null);
+  };
+
+  return (
+    <>
+      <PageHeader title="Store Inventory" eyebrow="Manage Store">
+        <button type="button" className="primary-button" onClick={openAddForm}>
+          Add Product
+        </button>
+      </PageHeader>
+
+      <main className="admin-page store-page">
+        <section className="store-control-grid">
+          <div className="store-filter-panel">
+            <span>Filter by Category:</span>
+            {["ALL", "MUSIC", "MERCH"].map((item) => (
+              <button
+                type="button"
+                key={item}
+                className={`store-filter-button${category === item ? " is-active" : ""}`}
+                onClick={() => setCategory(item)}
+              >
+                {item === "ALL" ? "All Products" : item}
+              </button>
+            ))}
+            <select value={sortMode} onChange={(event) => setSortMode(event.target.value)}>
+              <option value="latest">Latest Arrivals</option>
+              <option value="price-low">Price: Low to High</option>
+              <option value="price-high">Price: High to Low</option>
+              <option value="stock">Stock Level</option>
+            </select>
+          </div>
+          <StoreReports products={items} />
+        </section>
+
+        <section className="store-product-grid" aria-label="Store products">
+          {filteredItems.map((item) => (
+            <StoreProductCard
+              key={item.id}
+              item={item}
+              onEdit={openEditForm}
+              onDelete={(product) => setPendingDelete({ id: product.id, label: `${product.title} ${product.type}` })}
+            />
+          ))}
+        </section>
+
+        <RecentOrdersTable />
+      </main>
+
+      {isFormOpen ? (
+        <div className="dialog-layer" role="presentation">
+          <ContentForm
+            config={config}
+            draft={draft}
+            mode={mode}
+            onChange={(key, value) => setDraft((current) => ({ ...current, [key]: value }))}
+            onSubmit={handleSubmit}
+            onCancel={() => setIsFormOpen(false)}
+          />
+        </div>
+      ) : null}
+
+      <ConfirmDialog pendingDelete={pendingDelete} onCancel={() => setPendingDelete(null)} onConfirm={confirmDelete} />
+    </>
+  );
+}
+
 export default function App() {
   const [route, setRoute] = useState(getRoute);
   const [toast, setToast] = useState("");
@@ -548,6 +830,8 @@ export default function App() {
   const page =
     activePage === "dashboard" ? (
       <DashboardPage dataSummary={Object.fromEntries(Object.entries(content).map(([key, items]) => [key, items.length]))} />
+    ) : activePage === "store" ? (
+      <ManageStorePage items={content.store} setItems={(nextItems) => updateModuleItems("store", nextItems)} showToast={setToast} />
     ) : (
       <ManagePage
         pageKey={activePage}
