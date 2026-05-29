@@ -1,21 +1,33 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
-  dashboardCards,
   defaultCredentials,
   moduleConfigs,
   navItems,
+  profileData,
   recentActivity,
-  storeOrders,
-  storeReport,
 } from "./data/adminData";
+import {
+  createAdminItem,
+  deleteAdminItem,
+  fetchAdminItems,
+  loginAdmin,
+  updateAdminItem,
+} from "./services/adminApi";
 
 const AUTH_STORAGE_KEY = "lah-admin-authenticated";
+const PROFILE_STORAGE_KEY = "lah-admin-profile";
+
+const heroImages = {
+  dashboard: "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1200&q=80",
+  music: "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=900&q=80",
+  video: "https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=900&q=80",
+  store: "https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=900&q=80",
+  tour: "https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=1100&q=80",
+  profile: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=900&q=80",
+};
 
 function getRoute() {
-  if (typeof window === "undefined") {
-    return "/admin/login";
-  }
-
+  if (typeof window === "undefined") return "/admin/login";
   const pathname = window.location.pathname.replace(/\/+$/, "") || "/admin";
   return pathname === "/" ? "/admin" : pathname;
 }
@@ -27,11 +39,14 @@ function getPageFromRoute(route) {
   if (route === "/admin/video") return "video";
   if (route === "/admin/store") return "store";
   if (route === "/admin/tour") return "tour";
+  if (route === "/admin/profile") return "profile";
+  if (route === "/admin/newsletter") return "newsletter";
+  if (route === "/admin/settings") return "settings";
   return "dashboard";
 }
 
-function spacedTitle(text) {
-  return text.toUpperCase().split("").join(" ");
+function splitDisplay(text) {
+  return text.toUpperCase().replaceAll(" ", "").split("").join(" ");
 }
 
 function formatDateForInput(value) {
@@ -63,9 +78,17 @@ function writeItems(config, items) {
   window.localStorage.setItem(config.storageKey, JSON.stringify(items));
 }
 
+function readProfile() {
+  try {
+    const stored = window.localStorage.getItem(PROFILE_STORAGE_KEY);
+    return stored ? { ...profileData, ...JSON.parse(stored) } : profileData;
+  } catch {
+    return profileData;
+  }
+}
+
 function Toast({ toast, onDismiss }) {
   if (!toast) return null;
-
   return (
     <div className="toast" role="status">
       <span>{toast}</span>
@@ -78,7 +101,6 @@ function Toast({ toast, onDismiss }) {
 
 function ConfirmDialog({ pendingDelete, onCancel, onConfirm }) {
   if (!pendingDelete) return null;
-
   return (
     <div className="dialog-layer" role="presentation">
       <div className="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirm-delete-title">
@@ -104,14 +126,14 @@ function LoginPage({ onLogin }) {
   const [values, setValues] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    if (values.email.trim() !== defaultCredentials.email || values.password !== defaultCredentials.password) {
-      setError("Invalid admin credentials.");
+    const result = await onLogin(values);
+    if (!result.ok) {
+      setError(result.message || "Unable to sign in.");
       return;
     }
     setError("");
-    onLogin();
   };
 
   return (
@@ -119,7 +141,7 @@ function LoginPage({ onLogin }) {
       <section className="login-panel">
         <div className="login-brand">
           <span>LAH</span>
-          <p>Admin Console</p>
+          <p>Management</p>
         </div>
         <form className="admin-form" onSubmit={handleSubmit}>
           <header>
@@ -157,12 +179,14 @@ function LoginPage({ onLogin }) {
 }
 
 function AppShell({ activePage, onNavigate, onLogout, children }) {
+  const activeItem = navItems.find((item) => item.id === activePage) ?? navItems[0];
+
   return (
     <div className="admin-shell">
       <aside className="admin-sidebar">
         <a className="admin-brand" href="/admin" onClick={(event) => onNavigate(event, "/admin")}>
           <span>LAH</span>
-          <small>ADMIN PANEL</small>
+          <small>Management</small>
         </a>
 
         <nav className="admin-nav" aria-label="Admin navigation">
@@ -173,14 +197,15 @@ function AppShell({ activePage, onNavigate, onLogout, children }) {
               href={item.href}
               onClick={(event) => onNavigate(event, item.href)}
             >
-              {item.label}
+              <span className="nav-icon" aria-hidden="true">
+                {item.icon}
+              </span>
+              <span>{item.label}</span>
             </a>
           ))}
         </nav>
 
         <div className="admin-sidebar-note">
-          <span>Signed in</span>
-          <strong>LAH Content Team</strong>
           <button type="button" className="text-button" onClick={onLogout}>
             Log out
           </button>
@@ -189,22 +214,19 @@ function AppShell({ activePage, onNavigate, onLogout, children }) {
 
       <div className="admin-main">
         <header className="admin-global-topbar">
-          <div className="search-control">
-            <span aria-hidden="true">Search</span>
-            <input type="search" placeholder="Search content..." />
-          </div>
-          <div className="topbar-user">
-            <button type="button" aria-label="Notifications">
-              !
-            </button>
-            <button type="button" aria-label="Help">
-              ?
-            </button>
-            <div>
-              <strong>Admin User</strong>
-              <small>Super Admin</small>
+          <a className="topbar-brand" href="/admin" onClick={(event) => onNavigate(event, "/admin")}>
+            LAH
+          </a>
+          <span className="topbar-divider" />
+          <p>{activeItem.kicker}</p>
+          <div className="topbar-actions">
+            <div className="search-control">
+              <span aria-hidden="true">Search</span>
+              <input type="search" placeholder={activeItem.searchPlaceholder || "Search content"} />
             </div>
-            <span className="avatar-mark">LA</span>
+            <button type="button" className="primary-button compact-button">
+              Add New
+            </button>
           </div>
         </header>
         <div className="admin-workspace">{children}</div>
@@ -213,263 +235,86 @@ function AppShell({ activePage, onNavigate, onLogout, children }) {
   );
 }
 
-function PageHeader({ title, eyebrow, children }) {
+function PageHero({ title, eyebrow, children }) {
   return (
-    <header className="admin-topbar">
+    <header className="page-hero">
       <div>
-        <p className="section-index">{eyebrow}</p>
-        <h1>{spacedTitle(title)}</h1>
+        <h1>{splitDisplay(title)}</h1>
+        {eyebrow ? <p className="hero-kicker">{eyebrow}</p> : null}
       </div>
       {children ? <div className="admin-actions">{children}</div> : null}
     </header>
   );
 }
 
+function StatusPill({ status }) {
+  return <span className={`status-pill is-${String(status).toLowerCase().replaceAll(" ", "-")}`}>{status}</span>;
+}
+
+function ActionMenu({ onEdit, onDelete }) {
+  return (
+    <div className="row-actions">
+      <button type="button" className="icon-button" aria-label="Edit" onClick={onEdit}>
+        Edit
+      </button>
+      <button type="button" className="icon-button" aria-label="Preview">
+        View
+      </button>
+      <button type="button" className="icon-button danger-icon" aria-label="Delete" onClick={onDelete}>
+        Delete
+      </button>
+    </div>
+  );
+}
+
 function DashboardPage({ dataSummary }) {
   return (
-    <>
-      <PageHeader title="Dashboard" eyebrow="LAH Official Operations">
-        <a className="ghost-link" href="/admin/store">
-          Store
-        </a>
-        <a className="primary-link" href="/admin/news">
-          News
-        </a>
-      </PageHeader>
+    <main className="admin-page dashboard-page">
+      <PageHero title="Dashboard" eyebrow="Executive overview // Q4 status report" />
 
-      <main className="admin-page">
-        <section className="metrics-grid" aria-label="Admin metrics">
-          {dashboardCards.map((item) => (
-            <article className="metric-card" key={item.label}>
-              <p>{item.label}</p>
-              <strong>{item.value}</strong>
-              <span>{item.note}</span>
+      <section className="dashboard-grid" aria-label="Dashboard metrics">
+        <article className="stat-panel">
+          <p className="section-index">Total releases</p>
+          <strong>{dataSummary.music.toString().padStart(2, "0")}</strong>
+          <span>+2 this month</span>
+        </article>
+
+        <article className="feature-image-panel">
+          <img src={heroImages.dashboard} alt="" />
+          <div>
+            <p>Press coverage</p>
+            <h2>Global news reach</h2>
+          </div>
+        </article>
+
+        <article className="stat-panel dark-panel">
+          <p className="section-index">Store orders</p>
+          <strong>142</strong>
+          <span>Pending shipment: 12</span>
+        </article>
+      </section>
+
+      <section className="editorial-list-section">
+        <header className="section-header-line">
+          <h2>Recent Activity</h2>
+          <button type="button" className="text-button">
+            View all archive
+          </button>
+        </header>
+        <div className="activity-feed">
+          {recentActivity.map((item, index) => (
+            <article className="activity-row" key={item.title}>
+              <time>{`${String(12 - index * 2).padStart(2, "0")} OCT 23`}</time>
+              <div>
+                <h3>{item.title}</h3>
+                <p>{item.area} department</p>
+              </div>
+              <StatusPill status={item.status} />
             </article>
           ))}
-        </section>
-
-        <section className="overview-grid">
-          <article className="admin-panel feature-panel">
-            <div>
-              <p className="section-index">System state</p>
-              <h2>Content ready for publishing</h2>
-              <p>
-                Music, news, video, store, and tour content now share one admin structure with protected
-                access, local persistence, edit flows, delete confirmation, and feedback after every action.
-              </p>
-            </div>
-            <div className="campaign-meter" aria-label="Admin readiness">
-              <strong>92%</strong>
-              <small>Ready</small>
-            </div>
-          </article>
-
-          <article className="admin-panel">
-            <header className="panel-header">
-              <div>
-                <p className="section-index">Modules</p>
-                <h2>Live content counts</h2>
-              </div>
-            </header>
-            <div className="module-counts">
-              {Object.entries(dataSummary).map(([key, count]) => (
-                <div className="activity-item" key={key}>
-                  <strong>{moduleConfigs[key].title}</strong>
-                  <em>{count} items</em>
-                </div>
-              ))}
-            </div>
-          </article>
-        </section>
-
-        <section className="admin-panel">
-          <header className="panel-header">
-            <div>
-              <p className="section-index">Recent activity</p>
-              <h2>Publishing queue</h2>
-            </div>
-          </header>
-          <div className="activity-list">
-            {recentActivity.map((item) => (
-              <div className="activity-item" key={item.title}>
-                <div>
-                  <strong>{item.title}</strong>
-                  <span>{item.area}</span>
-                </div>
-                <em>{item.status}</em>
-              </div>
-            ))}
-          </div>
-        </section>
-      </main>
-    </>
-  );
-}
-
-function DataTable({ config, items, onEdit, onDelete }) {
-  return (
-    <div className="table-shell">
-      <table>
-        <thead>
-          <tr>
-            {config.columns.map((column) => (
-              <th key={column.key}>{column.label}</th>
-            ))}
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((item) => (
-            <tr key={item.id}>
-              {config.columns.map((column) => (
-                <td key={column.key}>{item[column.key]}</td>
-              ))}
-              <td>
-                <div className="row-actions">
-                  <button type="button" className="text-button" onClick={() => onEdit(item)}>
-                    Edit
-                  </button>
-                  <button type="button" className="danger-text-button" onClick={() => onDelete(item)}>
-                    Delete
-                  </button>
-                </div>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function StatusPill({ status }) {
-  return <span className={`status-pill is-${status.toLowerCase().replaceAll(" ", "-")}`}>{status}</span>;
-}
-
-function StoreProductImage({ item }) {
-  if (item.imageUrl) {
-    return <img src={item.imageUrl} alt={`${item.title} ${item.type}`} loading="lazy" />;
-  }
-
-  return (
-    <div className="product-placeholder" aria-label={`${item.title} ${item.type}`}>
-      <span>{item.category}</span>
-      <strong>{item.title.slice(0, 2).toUpperCase()}</strong>
-    </div>
-  );
-}
-
-function StoreProductCard({ item, onEdit, onDelete }) {
-  const price = Number(item.price || 0);
-
-  return (
-    <article className="store-product-card">
-      <div className="store-product-media">
-        <StoreProductImage item={item} />
-        <span className="store-category-badge">{item.category}</span>
-      </div>
-      <div className="store-product-body">
-        <div className="store-product-heading">
-          <div>
-            <h3>{item.title}</h3>
-            <p>{item.type}</p>
-          </div>
-          <strong>${price.toFixed(2)}</strong>
         </div>
-        <div className="store-product-meta">
-          <span>{item.stock === "Unlimited" ? "Unlimited" : `In Stock: ${item.stock}`}</span>
-          <StatusPill status={item.status} />
-        </div>
-        <div className="store-product-actions">
-          <button type="button" className="icon-action" onClick={() => onEdit(item)}>
-            Edit
-          </button>
-          <button type="button" className="icon-action is-danger" onClick={() => onDelete(item)}>
-            Delete
-          </button>
-        </div>
-      </div>
-    </article>
-  );
-}
-
-function StoreReports({ products }) {
-  const totalValue = products.reduce((total, item) => {
-    const stock = item.stock === "Unlimited" ? 100 : Number(item.stock || 0);
-    return total + Number(item.price || 0) * stock;
-  }, 0);
-
-  return (
-    <section className="store-report-grid">
-      <article className="store-total-card">
-        <p className="section-index">Total Value</p>
-        <h2>${totalValue.toLocaleString(undefined, { maximumFractionDigits: 2 })}</h2>
-        <span>Inventory estimate</span>
-      </article>
-      <article className="admin-panel report-panel">
-        <header className="panel-header">
-          <div>
-            <p className="section-index">Sales Report</p>
-            <h2>Store Signals</h2>
-          </div>
-        </header>
-        <div className="report-bars">
-          {storeReport.map((item) => (
-            <div className="report-row" key={item.label}>
-              <div>
-                <strong>{item.label}</strong>
-                <span>{item.amount}</span>
-              </div>
-              <div className="report-track">
-                <span style={{ width: `${item.value}%` }} />
-              </div>
-            </div>
-          ))}
-        </div>
-      </article>
-    </section>
-  );
-}
-
-function RecentOrdersTable() {
-  return (
-    <section className="admin-panel recent-orders-panel">
-      <header className="panel-header">
-        <div>
-          <p className="section-index">Orders</p>
-          <h2>Recent Orders</h2>
-        </div>
-        <button type="button" className="text-button">
-          View All Sales
-        </button>
-      </header>
-      <div className="table-shell">
-        <table>
-          <thead>
-            <tr>
-              <th>Order ID</th>
-              <th>Product</th>
-              <th>Customer</th>
-              <th>Amount</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {storeOrders.map((order) => (
-              <tr key={order.id}>
-                <td>{order.id}</td>
-                <td>{order.product}</td>
-                <td>{order.customer}</td>
-                <td>{order.amount}</td>
-                <td>
-                  <StatusPill status={order.status} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
+      </section>
+    </main>
   );
 }
 
@@ -537,7 +382,7 @@ function ContentForm({ config, draft, mode, onChange, onSubmit, onCancel }) {
   );
 }
 
-function ManagePage({ pageKey, items, setItems, showToast }) {
+function useCrudPage(pageKey, items, setItems, showToast) {
   const config = moduleConfigs[pageKey];
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [mode, setMode] = useState("add");
@@ -556,211 +401,536 @@ function ManagePage({ pageKey, items, setItems, showToast }) {
     setIsFormOpen(true);
   };
 
-  const handleDraftChange = (key, value) => {
-    setDraft((current) => ({ ...current, [key]: value }));
-  };
-
   const persistItems = (nextItems, message) => {
     setItems(nextItems);
     writeItems(config, nextItems);
     showToast(message);
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     if (mode === "edit") {
+      const result = await updateAdminItem(pageKey, draft.id, draft);
       persistItems(
-        items.map((item) => (item.id === draft.id ? draft : item)),
-        `${config.title} item updated successfully.`,
+        items.map((item) => (item.id === draft.id ? result.item : item)),
+        result.source === "api"
+          ? `${config.title} item updated successfully.`
+          : `${config.title} item saved locally. API is unavailable.`,
       );
     } else {
-      persistItems([{ ...draft, id: `${pageKey}-${Date.now()}` }, ...items], `${config.title} item added successfully.`);
+      const result = await createAdminItem(pageKey, draft);
+      persistItems(
+        [result.item, ...items],
+        result.source === "api"
+          ? `${config.title} item added successfully.`
+          : `${config.title} item saved locally. API is unavailable.`,
+      );
     }
     setIsFormOpen(false);
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
+    const result = await deleteAdminItem(pageKey, pendingDelete.id);
     persistItems(
       items.filter((item) => item.id !== pendingDelete.id),
-      `${config.title} item deleted successfully.`,
+      result.source === "api"
+        ? `${config.title} item deleted successfully.`
+        : `${config.title} item deleted locally. API is unavailable.`,
     );
     setPendingDelete(null);
   };
 
+  return {
+    config,
+    isFormOpen,
+    mode,
+    draft,
+    pendingDelete,
+    openAddForm,
+    openEditForm,
+    setDraft,
+    setPendingDelete,
+    handleSubmit,
+    confirmDelete,
+    closeForm: () => setIsFormOpen(false),
+  };
+}
+
+function MusicPage({ items, setItems, showToast }) {
+  const crud = useCrudPage("music", items, setItems, showToast);
+  const [filter, setFilter] = useState("ALL");
+
+  const filteredItems = filter === "ALL" ? items : items.filter((item) => item.releaseType === filter);
+
   return (
     <>
-      <PageHeader title={config.title} eyebrow={config.eyebrow}>
-        <button type="button" className="primary-button" onClick={openAddForm}>
-          {config.addLabel}
-        </button>
-      </PageHeader>
+      <main className="admin-page catalog-page">
+        <PageHero title="Manage Music">
+          <button type="button" className="primary-button" onClick={crud.openAddForm}>
+            Add New Music
+          </button>
+        </PageHero>
 
-      <main className="admin-page">
-        <section className="admin-panel page-intro-panel">
-          <div>
-            <p className="section-index">List view</p>
-            <h2>{config.title}</h2>
-            <p>{config.description}</p>
-          </div>
-          <div className="filter-row" aria-label="Content filters">
-            <button type="button" className="filter-pill is-active">
-              All
+        <div className="catalog-tabs">
+          {["ALL", "ALBUM", "SINGLE & EP", "COMPILATION", "MOVIE", "OTHER"].map((item) => (
+            <button
+              type="button"
+              key={item}
+              className={filter === item ? "is-active" : ""}
+              onClick={() => setFilter(item)}
+            >
+              {item}
             </button>
-            <button type="button" className="filter-pill">
-              Draft
-            </button>
-            <button type="button" className="filter-pill">
-              Published
-            </button>
-          </div>
-        </section>
+          ))}
+          <span>Sort by: Release date</span>
+        </div>
 
-        <section className={`manage-grid${isFormOpen ? "" : " is-table-only"}`}>
-          <article className="admin-panel table-panel">
-            <DataTable
-              config={config}
-              items={items}
-              onEdit={openEditForm}
-              onDelete={(item) => setPendingDelete({ id: item.id, label: item.title || item.tourName })}
-            />
-          </article>
-          {isFormOpen ? (
-            <ContentForm
-              config={config}
-              draft={draft}
-              mode={mode}
-              onChange={handleDraftChange}
-              onSubmit={handleSubmit}
-              onCancel={() => setIsFormOpen(false)}
-            />
-          ) : null}
+        <section className="catalog-list" aria-label="Music catalog">
+          <div className="catalog-head">
+            <span>Title</span>
+            <span>Type</span>
+            <span>Format</span>
+            <span>Release Date</span>
+            <span>Actions</span>
+          </div>
+          {filteredItems.map((item) => (
+            <article className="catalog-row" key={item.id}>
+              <div className="media-title">
+                <img src={heroImages.music} alt="" />
+                <div>
+                  <h2>{item.title}</h2>
+                  <p>Artist: LAH collective</p>
+                </div>
+              </div>
+              <StatusPill status={item.releaseType} />
+              <span>{item.platform}</span>
+              <time>{item.date}</time>
+              <ActionMenu
+                onEdit={() => crud.openEditForm(item)}
+                onDelete={() => crud.setPendingDelete({ id: item.id, label: item.title })}
+              />
+            </article>
+          ))}
         </section>
       </main>
-
-      <ConfirmDialog pendingDelete={pendingDelete} onCancel={() => setPendingDelete(null)} onConfirm={confirmDelete} />
+      {crud.isFormOpen ? (
+        <div className="dialog-layer" role="presentation">
+          <ContentForm
+            config={crud.config}
+            draft={crud.draft}
+            mode={crud.mode}
+            onChange={(key, value) => crud.setDraft((current) => ({ ...current, [key]: value }))}
+            onSubmit={crud.handleSubmit}
+            onCancel={crud.closeForm}
+          />
+        </div>
+      ) : null}
+      <ConfirmDialog pendingDelete={crud.pendingDelete} onCancel={() => crud.setPendingDelete(null)} onConfirm={crud.confirmDelete} />
     </>
   );
 }
 
-function ManageStorePage({ items, setItems, showToast }) {
-  const config = moduleConfigs.store;
-  const [isFormOpen, setIsFormOpen] = useState(false);
-  const [mode, setMode] = useState("add");
-  const [draft, setDraft] = useState(() => createEmptyItem(config.fields));
-  const [pendingDelete, setPendingDelete] = useState(null);
-  const [category, setCategory] = useState("ALL");
-  const [sortMode, setSortMode] = useState("latest");
-
-  const filteredItems = useMemo(() => {
-    const filtered = category === "ALL" ? items : items.filter((item) => item.category === category);
-    return [...filtered].sort((a, b) => {
-      if (sortMode === "price-low") return Number(a.price) - Number(b.price);
-      if (sortMode === "price-high") return Number(b.price) - Number(a.price);
-      if (sortMode === "stock") return Number(b.stock === "Unlimited" ? 9999 : b.stock) - Number(a.stock === "Unlimited" ? 9999 : a.stock);
-      return 0;
-    });
-  }, [category, items, sortMode]);
-
-  const openAddForm = () => {
-    setMode("add");
-    setDraft({ ...createEmptyItem(config.fields), imageUrl: "" });
-    setIsFormOpen(true);
-  };
-
-  const openEditForm = (item) => {
-    setMode("edit");
-    setDraft(item);
-    setIsFormOpen(true);
-  };
-
-  const persistItems = (nextItems, message) => {
-    setItems(nextItems);
-    writeItems(config, nextItems);
-    showToast(message);
-  };
-
-  const handleSubmit = (event) => {
-    event.preventDefault();
-    if (mode === "edit") {
-      persistItems(
-        items.map((item) => (item.id === draft.id ? draft : item)),
-        "Store product updated successfully.",
-      );
-    } else {
-      persistItems([{ ...draft, id: `store-${Date.now()}` }, ...items], "Store product added successfully.");
-    }
-    setIsFormOpen(false);
-  };
-
-  const confirmDelete = () => {
-    persistItems(
-      items.filter((item) => item.id !== pendingDelete.id),
-      "Store product deleted successfully.",
-    );
-    setPendingDelete(null);
-  };
+function NewsPage({ items, setItems, showToast }) {
+  const crud = useCrudPage("news", items, setItems, showToast);
 
   return (
     <>
-      <PageHeader title="Store Inventory" eyebrow="Manage Store">
-        <button type="button" className="primary-button" onClick={openAddForm}>
-          Add Product
-        </button>
-      </PageHeader>
+      <main className="admin-page news-page">
+        <PageHero title="Manage News" eyebrow="Curation of editorial announcements and artist updates">
+          <button type="button" className="ghost-button large-button" onClick={crud.openAddForm}>
+            Create News
+          </button>
+        </PageHero>
 
+        <section className="search-band">
+          <label>
+            <span>Search database</span>
+            <input type="search" placeholder="Title, keyword or year" />
+          </label>
+          <label>
+            <span>Filter by date</span>
+            <input type="text" placeholder="MM/DD/YYYY" />
+          </label>
+        </section>
+
+        <section className="news-table" aria-label="News articles">
+          <div className="news-head">
+            <span>Date</span>
+            <span>Title</span>
+            <span>Status</span>
+            <span>Actions</span>
+          </div>
+          {items.map((item) => (
+            <article className="news-row" key={item.id}>
+              <time>{item.date}</time>
+              <div>
+                <h2>{item.title}</h2>
+                <p>{item.source}</p>
+              </div>
+              <StatusPill status={item.status} />
+              <ActionMenu
+                onEdit={() => crud.openEditForm(item)}
+                onDelete={() => crud.setPendingDelete({ id: item.id, label: item.title })}
+              />
+            </article>
+          ))}
+        </section>
+      </main>
+      {crud.isFormOpen ? (
+        <div className="dialog-layer" role="presentation">
+          <ContentForm
+            config={crud.config}
+            draft={crud.draft}
+            mode={crud.mode}
+            onChange={(key, value) => crud.setDraft((current) => ({ ...current, [key]: value }))}
+            onSubmit={crud.handleSubmit}
+            onCancel={crud.closeForm}
+          />
+        </div>
+      ) : null}
+      <ConfirmDialog pendingDelete={crud.pendingDelete} onCancel={() => crud.setPendingDelete(null)} onConfirm={crud.confirmDelete} />
+    </>
+  );
+}
+
+function VideoPage({ items, setItems, showToast }) {
+  const crud = useCrudPage("video", items, setItems, showToast);
+
+  return (
+    <>
+      <main className="admin-page video-page">
+        <PageHero
+          title="Manage Video"
+          eyebrow="Curate the visual identity. Manage music video releases, teaser backgrounds, and promotional media."
+        >
+          <button type="button" className="primary-button" onClick={crud.openAddForm}>
+            Add New
+          </button>
+        </PageHero>
+
+        <section className="video-asset-grid" aria-label="Video assets">
+          {items.map((item, index) => (
+            <article className="video-card" key={item.id}>
+              <div className="video-frame">
+                <img src={index % 2 === 0 ? heroImages.video : heroImages.dashboard} alt="" />
+                {item.label === "NEW VIDEO" ? <span>New video</span> : null}
+              </div>
+              <div className="video-card-copy">
+                <h2>{item.title}</h2>
+                <ActionMenu
+                  onEdit={() => crud.openEditForm(item)}
+                  onDelete={() => crud.setPendingDelete({ id: item.id, label: item.title })}
+                />
+              </div>
+              <div className="toggle-row">
+                <span>New video tag</span>
+                <button type="button" className={item.label === "NEW VIDEO" ? "toggle is-on" : "toggle"} aria-label="Toggle new video tag" />
+              </div>
+              <div className="toggle-row">
+                <span>Teaser background</span>
+                <button type="button" className={item.teaserUrl ? "toggle is-on" : "toggle"} aria-label="Toggle teaser background" />
+              </div>
+            </article>
+          ))}
+          <button type="button" className="upload-tile" onClick={crud.openAddForm}>
+            <strong>+</strong>
+            <span>Upload new asset</span>
+          </button>
+        </section>
+      </main>
+      {crud.isFormOpen ? (
+        <div className="dialog-layer" role="presentation">
+          <ContentForm
+            config={crud.config}
+            draft={crud.draft}
+            mode={crud.mode}
+            onChange={(key, value) => crud.setDraft((current) => ({ ...current, [key]: value }))}
+            onSubmit={crud.handleSubmit}
+            onCancel={crud.closeForm}
+          />
+        </div>
+      ) : null}
+      <ConfirmDialog pendingDelete={crud.pendingDelete} onCancel={() => crud.setPendingDelete(null)} onConfirm={crud.confirmDelete} />
+    </>
+  );
+}
+
+function StorePage({ items, setItems, showToast }) {
+  const crud = useCrudPage("store", items, setItems, showToast);
+  const [category, setCategory] = useState("ALL");
+  const filteredItems = category === "ALL" ? items : items.filter((item) => item.category === category);
+  const totalValue = items.reduce((total, item) => {
+    const stock = item.stock === "Unlimited" ? 100 : Number(item.stock || 0);
+    return total + Number(item.price || 0) * stock;
+  }, 0);
+
+  return (
+    <>
       <main className="admin-page store-page">
-        <section className="store-control-grid">
-          <div className="store-filter-panel">
-            <span>Filter by Category:</span>
+        <PageHero title="Manage Store">
+          <button type="button" className="primary-button" onClick={crud.openAddForm}>
+            Add New
+          </button>
+        </PageHero>
+
+        <section className="store-layout">
+          <aside className="store-sidebar-panel">
+            <p className="section-index">Categories</p>
             {["ALL", "MUSIC", "MERCH"].map((item) => (
               <button
                 type="button"
                 key={item}
-                className={`store-filter-button${category === item ? " is-active" : ""}`}
+                className={category === item ? "is-active" : ""}
                 onClick={() => setCategory(item)}
               >
-                {item === "ALL" ? "All Products" : item}
+                <span>{item === "ALL" ? "Archive" : item}</span>
+                <em>{item === "ALL" ? items.length : items.filter((product) => product.category === item).length}</em>
               </button>
             ))}
-            <select value={sortMode} onChange={(event) => setSortMode(event.target.value)}>
-              <option value="latest">Latest Arrivals</option>
-              <option value="price-low">Price: Low to High</option>
-              <option value="price-high">Price: High to Low</option>
-              <option value="stock">Stock Level</option>
-            </select>
-          </div>
-          <StoreReports products={items} />
-        </section>
+            <div className="sales-card">
+              <span>Total sales</span>
+              <strong>${totalValue.toLocaleString(undefined, { maximumFractionDigits: 2 })}</strong>
+              <small>+12% vs last month</small>
+            </div>
+          </aside>
 
-        <section className="store-product-grid" aria-label="Store products">
-          {filteredItems.map((item) => (
-            <StoreProductCard
-              key={item.id}
-              item={item}
-              onEdit={openEditForm}
-              onDelete={(product) => setPendingDelete({ id: product.id, label: `${product.title} ${product.type}` })}
-            />
-          ))}
+          <section className="inventory-list" aria-label="Store inventory">
+            <header>
+              <p>Showing {filteredItems.length} items</p>
+              <div>
+                <button type="button" className="text-button">
+                  Filter
+                </button>
+                <button type="button" className="text-button">
+                  Export
+                </button>
+              </div>
+            </header>
+            {filteredItems.map((item) => (
+              <article className="inventory-row" key={item.id}>
+                <img src={item.imageUrl || heroImages.store} alt="" />
+                <div>
+                  <p>{item.type}</p>
+                  <h2>{item.title}</h2>
+                </div>
+                <div>
+                  <span>Price</span>
+                  <strong>${Number(item.price || 0).toFixed(2)}</strong>
+                </div>
+                <div>
+                  <span>Inventory</span>
+                  <strong className={Number(item.stock) <= 12 ? "danger-copy" : ""}>
+                    {item.stock === "Unlimited" ? "Infinity" : `${item.stock || 0} unit`}
+                  </strong>
+                </div>
+                <ActionMenu
+                  onEdit={() => crud.openEditForm(item)}
+                  onDelete={() => crud.setPendingDelete({ id: item.id, label: `${item.title} ${item.type}` })}
+                />
+              </article>
+            ))}
+          </section>
         </section>
-
-        <RecentOrdersTable />
       </main>
-
-      {isFormOpen ? (
+      {crud.isFormOpen ? (
         <div className="dialog-layer" role="presentation">
           <ContentForm
-            config={config}
-            draft={draft}
-            mode={mode}
-            onChange={(key, value) => setDraft((current) => ({ ...current, [key]: value }))}
-            onSubmit={handleSubmit}
-            onCancel={() => setIsFormOpen(false)}
+            config={crud.config}
+            draft={crud.draft}
+            mode={crud.mode}
+            onChange={(key, value) => crud.setDraft((current) => ({ ...current, [key]: value }))}
+            onSubmit={crud.handleSubmit}
+            onCancel={crud.closeForm}
           />
         </div>
       ) : null}
-
-      <ConfirmDialog pendingDelete={pendingDelete} onCancel={() => setPendingDelete(null)} onConfirm={confirmDelete} />
+      <ConfirmDialog pendingDelete={crud.pendingDelete} onCancel={() => crud.setPendingDelete(null)} onConfirm={crud.confirmDelete} />
     </>
+  );
+}
+
+function TourPage({ items, setItems, showToast }) {
+  const crud = useCrudPage("tour", items, setItems, showToast);
+
+  return (
+    <>
+      <main className="admin-page tour-page">
+        <section className="tour-intro">
+          <div>
+            <p className="section-index">Manage Tour</p>
+            <h1>ManageTour</h1>
+            <p>Scheduling, venue management, and ticket distribution for upcoming shows.</p>
+          </div>
+          <div className="tour-stats">
+            <span>Total dates <strong>{items.length.toString().padStart(2, "0")}</strong></span>
+            <span>Sold out <strong>18</strong></span>
+          </div>
+          <button type="button" className="primary-button" onClick={crud.openAddForm}>
+            Add New Show
+          </button>
+        </section>
+
+        <section className="tour-table" aria-label="Upcoming shows">
+          <header>
+            <span>Date</span>
+            <span>Venue</span>
+            <span>City</span>
+            <span>Status</span>
+            <span>Ticket link</span>
+          </header>
+          {items.map((item, index) => (
+            <article key={item.id}>
+              <time>{item.date}</time>
+              <strong>{item.venue}</strong>
+              <span>{item.city}</span>
+              <StatusPill status={index === 1 ? "Sold out" : "On sale"} />
+              <button type="button" className="text-button" onClick={() => crud.openEditForm(item)}>
+                {item.detailsLabel || "Active"}
+              </button>
+            </article>
+          ))}
+        </section>
+
+        <section className="tour-logistics">
+          <div className="tour-map">
+            <img src={heroImages.tour} alt="" />
+            <button type="button" className="ghost-button">
+              Live route map
+            </button>
+          </div>
+          <div>
+            <p className="section-index">Logistics overview</p>
+            <p>
+              We are coordinating travel blocks, venue handoffs, and ticketing status across the current
+              campaign.
+            </p>
+            <div className="logistics-cards">
+              <article>
+                <span>Last update</span>
+                <strong>2026.05.29</strong>
+              </article>
+              <article className="alert-card">
+                <span>Alert</span>
+                <strong>London VIP sold</strong>
+              </article>
+            </div>
+          </div>
+        </section>
+      </main>
+      {crud.isFormOpen ? (
+        <div className="dialog-layer" role="presentation">
+          <ContentForm
+            config={crud.config}
+            draft={crud.draft}
+            mode={crud.mode}
+            onChange={(key, value) => crud.setDraft((current) => ({ ...current, [key]: value }))}
+            onSubmit={crud.handleSubmit}
+            onCancel={crud.closeForm}
+          />
+        </div>
+      ) : null}
+      <ConfirmDialog pendingDelete={crud.pendingDelete} onCancel={() => crud.setPendingDelete(null)} onConfirm={crud.confirmDelete} />
+    </>
+  );
+}
+
+function ProfilePage({ showToast }) {
+  const [profile, setProfile] = useState(readProfile);
+  const [draft, setDraft] = useState(profile);
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    setProfile(draft);
+    window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(draft));
+    showToast("Profile saved successfully.");
+  };
+
+  return (
+    <main className="admin-page profile-page">
+      <section className="profile-grid">
+        <div>
+          <img className="profile-portrait" src={heroImages.profile} alt="Artist portrait" />
+          <label className="profile-field">
+            <span>Public name</span>
+            <input
+              value={draft.publicName}
+              onChange={(event) => setDraft((current) => ({ ...current, publicName: event.target.value }))}
+            />
+          </label>
+          <label className="profile-field">
+            <span>Location</span>
+            <input
+              value={draft.location}
+              onChange={(event) => setDraft((current) => ({ ...current, location: event.target.value }))}
+            />
+          </label>
+        </div>
+
+        <form className="profile-editor" onSubmit={handleSubmit}>
+          <header>
+            <p className="section-index">Artist biography</p>
+            <div className="editor-tools" aria-label="Formatting tools">
+              <button type="button">B</button>
+              <button type="button">I</button>
+              <button type="button">Link</button>
+              <button type="button">List</button>
+            </div>
+          </header>
+          <textarea
+            value={draft.biography}
+            onChange={(event) => setDraft((current) => ({ ...current, biography: event.target.value }))}
+          />
+          <div className="profile-meta-grid">
+            <label className="profile-field">
+              <span>Genre tags</span>
+              <input
+                value={draft.genreTags}
+                onChange={(event) => setDraft((current) => ({ ...current, genreTags: event.target.value }))}
+              />
+            </label>
+            <label className="profile-field">
+              <span>Management contact</span>
+              <input
+                value={draft.contact}
+                onChange={(event) => setDraft((current) => ({ ...current, contact: event.target.value }))}
+              />
+            </label>
+          </div>
+          <div className="profile-actions">
+            <button type="button" className="text-button" onClick={() => setDraft(profile)}>
+              Discard changes
+            </button>
+            <button type="submit" className="primary-button large-button">
+              Save Profile
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section className="gallery-assets">
+        <p className="section-index">Gallery assets</p>
+        <div>
+          {[heroImages.music, heroImages.tour, heroImages.video].map((image) => (
+            <img src={image} alt="" key={image} />
+          ))}
+          <button type="button" className="upload-tile small-upload">
+            <strong>+</strong>
+            <span>Add media</span>
+          </button>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+function PlaceholderPage({ activePage }) {
+  return (
+    <main className="admin-page">
+      <PageHero title={activePage} eyebrow="Module placeholder" />
+      <section className="empty-module">
+        <p>This module is present in navigation but has not been connected to data yet.</p>
+      </section>
+    </main>
   );
 }
 
@@ -771,6 +941,25 @@ export default function App() {
   const [content, setContent] = useState(() =>
     Object.fromEntries(Object.entries(moduleConfigs).map(([key, config]) => [key, readItems(config)])),
   );
+
+  useEffect(() => {
+    if (!isAuthenticated) return undefined;
+
+    let isMounted = true;
+
+    Object.entries(moduleConfigs).forEach(async ([key, config]) => {
+      const result = await fetchAdminItems(key, readItems(config));
+      if (!isMounted) return;
+      setContent((current) => ({ ...current, [key]: result.items }));
+      if (result.source === "api") {
+        writeItems(config, result.items);
+      }
+    });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [isAuthenticated]);
 
   useEffect(() => {
     const handlePopState = () => setRoute(getRoute());
@@ -799,16 +988,22 @@ export default function App() {
     setRoute(href);
   };
 
-  const handleLogin = () => {
+  const handleLogin = async (credentials) => {
+    const result = await loginAdmin(credentials);
+    if (!result.ok) return result;
+
     window.localStorage.setItem(AUTH_STORAGE_KEY, "true");
+    window.localStorage.setItem("lah-admin-token", result.token || "");
     setIsAuthenticated(true);
     window.history.replaceState({}, "", "/admin");
     setRoute("/admin");
-    setToast("Admin login successful.");
+    setToast(result.source === "api" ? "Admin login successful." : result.message || "Local admin login successful.");
+    return { ok: true };
   };
 
   const handleLogout = () => {
     window.localStorage.removeItem(AUTH_STORAGE_KEY);
+    window.localStorage.removeItem("lah-admin-token");
     setIsAuthenticated(false);
     window.history.replaceState({}, "", "/admin/login");
     setRoute("/admin/login");
@@ -827,18 +1022,24 @@ export default function App() {
     );
   }
 
+  const dataSummary = Object.fromEntries(Object.entries(content).map(([key, items]) => [key, items.length]));
   const page =
     activePage === "dashboard" ? (
-      <DashboardPage dataSummary={Object.fromEntries(Object.entries(content).map(([key, items]) => [key, items.length]))} />
+      <DashboardPage dataSummary={dataSummary} />
+    ) : activePage === "music" ? (
+      <MusicPage items={content.music} setItems={(nextItems) => updateModuleItems("music", nextItems)} showToast={setToast} />
+    ) : activePage === "news" ? (
+      <NewsPage items={content.news} setItems={(nextItems) => updateModuleItems("news", nextItems)} showToast={setToast} />
+    ) : activePage === "video" ? (
+      <VideoPage items={content.video} setItems={(nextItems) => updateModuleItems("video", nextItems)} showToast={setToast} />
     ) : activePage === "store" ? (
-      <ManageStorePage items={content.store} setItems={(nextItems) => updateModuleItems("store", nextItems)} showToast={setToast} />
+      <StorePage items={content.store} setItems={(nextItems) => updateModuleItems("store", nextItems)} showToast={setToast} />
+    ) : activePage === "tour" ? (
+      <TourPage items={content.tour} setItems={(nextItems) => updateModuleItems("tour", nextItems)} showToast={setToast} />
+    ) : activePage === "profile" ? (
+      <ProfilePage showToast={setToast} />
     ) : (
-      <ManagePage
-        pageKey={activePage}
-        items={content[activePage]}
-        setItems={(nextItems) => updateModuleItems(activePage, nextItems)}
-        showToast={setToast}
-      />
+      <PlaceholderPage activePage={activePage} />
     );
 
   return (
