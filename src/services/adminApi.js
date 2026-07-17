@@ -1,19 +1,12 @@
 import { defaultCredentials } from "../data/adminData";
 import apiClient from "../utils/apiClient";
+import { getAdminEndpoint } from "./adminEndpoints";
 import {
   transformAdminStoreToBackend,
   transformBackendProduct,
   transformGenericModuleItem,
   transformGenericModuleToBackend,
 } from "./adminTransformers";
-
-const endpointByModule = {
-  news: "/news",
-  music: "/music",
-  video: "/videos",
-  tour: "/tour",
-  store: "/products",
-};
 
 function getItemsFromResponse(data, pageKey) {
   if (Array.isArray(data)) return data;
@@ -67,7 +60,7 @@ export async function loginAdmin(credentials) {
 }
 
 export async function fetchAdminItems(pageKey, fallbackItems) {
-  const endpoint = endpointByModule[pageKey];
+  const endpoint = getAdminEndpoint(pageKey);
   if (!endpoint) {
     return { items: fallbackItems, source: "fallback", error: null };
   }
@@ -82,7 +75,7 @@ export async function fetchAdminItems(pageKey, fallbackItems) {
 }
 
 export async function createAdminItem(pageKey, item) {
-  const endpoint = endpointByModule[pageKey];
+  const endpoint = getAdminEndpoint(pageKey);
   const localItem = { ...item, id: item.id || `${pageKey}-${Date.now()}` };
 
   if (!endpoint) {
@@ -102,7 +95,7 @@ export async function createAdminItem(pageKey, item) {
 }
 
 export async function updateAdminItem(pageKey, id, item) {
-  const endpoint = endpointByModule[pageKey];
+  const endpoint = getAdminEndpoint(pageKey);
   const localItem = { ...item, id };
 
   if (!endpoint) {
@@ -122,7 +115,7 @@ export async function updateAdminItem(pageKey, id, item) {
 }
 
 export async function deleteAdminItem(pageKey, id) {
-  const endpoint = endpointByModule[pageKey];
+  const endpoint = getAdminEndpoint(pageKey);
   if (!endpoint) {
     return { source: "fallback", error: null };
   }

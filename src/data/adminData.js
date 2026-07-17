@@ -1,9 +1,11 @@
 export const navItems = [
   { id: "dashboard", label: "Dashboard", href: "/admin", icon: "DB", kicker: "ManageMusic", searchPlaceholder: "Search content" },
+  { id: "home", label: "Home", href: "/admin/home", icon: "HM", kicker: "ManageHome", searchPlaceholder: "Search home content" },
   { id: "news", label: "News", href: "/admin/news", icon: "NW", kicker: "ManageMusic", searchPlaceholder: "Search database" },
   { id: "music", label: "Music", href: "/admin/music", icon: "MS", kicker: "ManageMusic", searchPlaceholder: "Search releases" },
   { id: "video", label: "Video", href: "/admin/video", icon: "VD", kicker: "ManageMusic", searchPlaceholder: "Search content" },
   { id: "tour", label: "Tour", href: "/admin/tour", icon: "TR", kicker: "ManageMusic", searchPlaceholder: "Search venue or city" },
+  { id: "gallery", label: "Gallery", href: "/admin/gallery", icon: "GL", kicker: "ManageGallery", searchPlaceholder: "Search gallery" },
   { id: "profile", label: "Profile", href: "/admin/profile", icon: "PF", kicker: "ManageProfile", searchPlaceholder: "Search profile" },
   { id: "newsletter", label: "Newsletter", href: "/admin/newsletter", icon: "NL", kicker: "ManageNewsletter", searchPlaceholder: "Search subscribers" },
   { id: "store", label: "Store", href: "/admin/store", icon: "ST", kicker: "ManageMusic", searchPlaceholder: "Search catalog" },
@@ -77,6 +79,31 @@ export const recentActivity = [
 ];
 
 export const moduleConfigs = {
+  home: {
+    title: "Manage Home",
+    eyebrow: "Landing page",
+    description: "Manage the primary landing-page hero content, artwork, and call to action.",
+    addLabel: "Add Home Content",
+    storageKey: "lah-admin-home",
+    columns: [
+      { key: "headline", label: "Headline" },
+      { key: "heroImage", label: "Hero Image" },
+      { key: "ctaLabel", label: "CTA" },
+    ],
+    fields: [
+      { key: "headline", label: "Headline", type: "text", required: true },
+      { key: "heroImage", label: "Hero Image URL", type: "url", required: true },
+      { key: "ctaLabel", label: "CTA Label", type: "text" },
+    ],
+    initialItems: [
+      {
+        id: "home-hero",
+        headline: "LAH Official Site",
+        heroImage: "https://images.unsplash.com/photo-1598387993281-cecf8b71a8f8?auto=format&fit=crop&w=1600&q=80",
+        ctaLabel: "Listen Now",
+      },
+    ],
+  },
   music: {
     title: "Manage Music",
     eyebrow: "Catalog",
@@ -377,6 +404,59 @@ export const moduleConfigs = {
         date: "2026.08.02",
         detailsLabel: "Details",
         detailsUrl: "#",
+      },
+    ],
+  },
+  gallery: {
+    title: "Manage Gallery",
+    eyebrow: "Visual archive",
+    description: "Curate performance stills and campaign imagery used across the public experience.",
+    addLabel: "Add Gallery Image",
+    storageKey: "lah-admin-gallery",
+    columns: [
+      { key: "title", label: "Title" },
+      { key: "imageUrl", label: "Image URL" },
+      { key: "caption", label: "Caption" },
+    ],
+    fields: [
+      { key: "title", label: "Image Title", type: "text", required: true },
+      { key: "imageUrl", label: "Image URL", type: "url", required: true },
+      { key: "caption", label: "Caption", type: "textarea" },
+    ],
+    initialItems: [
+      {
+        id: "gallery-stage-photo",
+        title: "Live stage",
+        imageUrl: "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=1200&q=80",
+        caption: "Artist performance still.",
+      },
+    ],
+  },
+  newsletter: {
+    title: "Manage Newsletter",
+    eyebrow: "Subscribers",
+    description: "Review and maintain the audience list collected from the public newsletter form.",
+    addLabel: "Add Subscriber",
+    storageKey: "lah-admin-newsletter",
+    columns: [
+      { key: "email", label: "Email" },
+      { key: "firstName", label: "First Name" },
+      { key: "lastName", label: "Last Name" },
+      { key: "country", label: "Country / Region" },
+    ],
+    fields: [
+      { key: "email", label: "Email", type: "email", required: true },
+      { key: "firstName", label: "First Name", type: "text" },
+      { key: "lastName", label: "Last Name", type: "text" },
+      { key: "country", label: "Country / Region", type: "text" },
+    ],
+    initialItems: [
+      {
+        id: "newsletter-demo",
+        email: "fan@example.com",
+        firstName: "LAH",
+        lastName: "Fan",
+        country: "Vietnam",
       },
     ],
   },

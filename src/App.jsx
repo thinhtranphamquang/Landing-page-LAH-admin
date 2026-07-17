@@ -13,6 +13,7 @@ import {
   loginAdmin,
   updateAdminItem,
 } from "./services/adminApi";
+import { getPageFromRoute } from "./utils/adminRoutes";
 
 const AUTH_STORAGE_KEY = "lah-admin-authenticated";
 const PROFILE_STORAGE_KEY = "lah-admin-profile";
@@ -30,19 +31,6 @@ function getRoute() {
   if (typeof window === "undefined") return "/admin/login";
   const pathname = window.location.pathname.replace(/\/+$/, "") || "/admin";
   return pathname === "/" ? "/admin" : pathname;
-}
-
-function getPageFromRoute(route) {
-  if (route === "/admin/login") return "login";
-  if (route === "/admin/music") return "music";
-  if (route === "/admin/news") return "news";
-  if (route === "/admin/video") return "video";
-  if (route === "/admin/store") return "store";
-  if (route === "/admin/tour") return "tour";
-  if (route === "/admin/profile") return "profile";
-  if (route === "/admin/newsletter") return "newsletter";
-  if (route === "/admin/settings") return "settings";
-  return "dashboard";
 }
 
 function splitDisplay(text) {
@@ -251,15 +239,17 @@ function StatusPill({ status }) {
   return <span className={`status-pill is-${String(status).toLowerCase().replaceAll(" ", "-")}`}>{status}</span>;
 }
 
-function ActionMenu({ onEdit, onDelete }) {
+function ActionMenu({ onEdit, onDelete, showPreview = true }) {
   return (
     <div className="row-actions">
       <button type="button" className="icon-button" aria-label="Edit" onClick={onEdit}>
         Edit
       </button>
-      <button type="button" className="icon-button" aria-label="Preview">
-        View
-      </button>
+      {showPreview ? (
+        <button type="button" className="icon-button" aria-label="Preview">
+          View
+        </button>
+      ) : null}
       <button type="button" className="icon-button danger-icon" aria-label="Delete" onClick={onDelete}>
         Delete
       </button>
@@ -454,6 +444,106 @@ function useCrudPage(pageKey, items, setItems, showToast) {
     confirmDelete,
     closeForm: () => setIsFormOpen(false),
   };
+}
+
+function ContentModulePage({ pageKey, items, setItems, showToast }) {
+  const crud = useCrudPage(pageKey, items, setItems, showToast);
+  const [query, setQuery] = useState("");
+  const normalizedQuery = query.trim().toLowerCase();
+  const filteredItems = normalizedQuery
+    ? items.filter((item) =>
+        crud.config.columns.some((column) => String(item[column.key] ?? "").toLowerCase().includes(normalizedQuery)),
+      )
+    : items;
+  const gridTemplateColumns = `repeat(${crud.config.columns.length}, minmax(10rem, 1fr)) 7rem`;
+
+  const renderValue = (column, item) => {
+    const value = item[column.key];
+    if (!value) return <span className="empty-value">-</span>;
+
+    if (column.key.toLowerCase().includes("image")) {
+      return <img className="module-thumbnail" src={value} alt="" />;
+    }
+
+    if (column.key === "email") {
+      return <a href={`mailto:${value}`}>{value}</a>;
+    }
+
+    return <span title={String(value)}>{value}</span>;
+  };
+
+  return (
+    <>
+      <main className="admin-page content-module-page">
+        <PageHero title={crud.config.title.replace(/^Manage /, "")} eyebrow={crud.config.description}>
+          <button type="button" className="primary-button" onClick={crud.openAddForm}>
+            {crud.config.addLabel}
+          </button>
+        </PageHero>
+
+        <section className="module-toolbar" aria-label={`${crud.config.title} tools`}>
+          <label>
+            <span>Search content</span>
+            <input
+              type="search"
+              value={query}
+              placeholder="Search all fields"
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </label>
+          <p>{filteredItems.length} records</p>
+        </section>
+
+        <section className="module-table" aria-label={crud.config.title}>
+          <div className="module-table-head" style={{ gridTemplateColumns }}>
+            {crud.config.columns.map((column) => (
+              <span key={column.key}>{column.label}</span>
+            ))}
+            <span>Actions</span>
+          </div>
+          {filteredItems.map((item) => (
+            <article className="module-table-row" style={{ gridTemplateColumns }} key={item.id}>
+              {crud.config.columns.map((column) => (
+                <div className="module-cell" key={column.key}>
+                  <span className="mobile-column-label">{column.label}</span>
+                  {renderValue(column, item)}
+                </div>
+              ))}
+              <ActionMenu
+                onEdit={() => crud.openEditForm(item)}
+                onDelete={() => crud.setPendingDelete({
+                  id: item.id,
+                  label: item.title || item.headline || item.email,
+                })}
+                showPreview={false}
+              />
+            </article>
+          ))}
+          {filteredItems.length === 0 ? (
+            <div className="module-empty-state">
+              <p>No matching content.</p>
+              <button type="button" className="text-button" onClick={() => setQuery("")}>
+                Clear search
+              </button>
+            </div>
+          ) : null}
+        </section>
+      </main>
+      {crud.isFormOpen ? (
+        <div className="dialog-layer" role="presentation">
+          <ContentForm
+            config={crud.config}
+            draft={crud.draft}
+            mode={crud.mode}
+            onChange={(key, value) => crud.setDraft((current) => ({ ...current, [key]: value }))}
+            onSubmit={crud.handleSubmit}
+            onCancel={crud.closeForm}
+          />
+        </div>
+      ) : null}
+      <ConfirmDialog pendingDelete={crud.pendingDelete} onCancel={() => crud.setPendingDelete(null)} onConfirm={crud.confirmDelete} />
+    </>
+  );
 }
 
 function MusicPage({ items, setItems, showToast }) {
@@ -1026,6 +1116,8 @@ export default function App() {
   const page =
     activePage === "dashboard" ? (
       <DashboardPage dataSummary={dataSummary} />
+    ) : activePage === "home" ? (
+      <ContentModulePage items={content.home} pageKey="home" setItems={(nextItems) => updateModuleItems("home", nextItems)} showToast={setToast} />
     ) : activePage === "music" ? (
       <MusicPage items={content.music} setItems={(nextItems) => updateModuleItems("music", nextItems)} showToast={setToast} />
     ) : activePage === "news" ? (
@@ -1036,8 +1128,12 @@ export default function App() {
       <StorePage items={content.store} setItems={(nextItems) => updateModuleItems("store", nextItems)} showToast={setToast} />
     ) : activePage === "tour" ? (
       <TourPage items={content.tour} setItems={(nextItems) => updateModuleItems("tour", nextItems)} showToast={setToast} />
+    ) : activePage === "gallery" ? (
+      <ContentModulePage items={content.gallery} pageKey="gallery" setItems={(nextItems) => updateModuleItems("gallery", nextItems)} showToast={setToast} />
     ) : activePage === "profile" ? (
       <ProfilePage showToast={setToast} />
+    ) : activePage === "newsletter" ? (
+      <ContentModulePage items={content.newsletter} pageKey="newsletter" setItems={(nextItems) => updateModuleItems("newsletter", nextItems)} showToast={setToast} />
     ) : (
       <PlaceholderPage activePage={activePage} />
     );
