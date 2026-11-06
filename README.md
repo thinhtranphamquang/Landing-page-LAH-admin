@@ -91,6 +91,12 @@ No new UI dependency; no production deployment or remote product test data.
 
 ## Functional update — 2026-11-06
 
+Production update: `admin.leeanhhuy.com` now has SPA routing and the correct API,
+Supabase publishable settings and website URL. User confirmed production login.
+Vercel project `landing-page-lah-admin` uses Production Branch `main`; FE/BE use
+`release`. Review/merge `codex/vercel-production-fix` before subsequent Git releases.
+All Vite configuration is build-time; rebuild after changes. Never add backend keys.
+
 Approved Admin design is preserved. News/Music/Video now use protected `/admin/...`
 APIs, default Draft and explicit Published. Scheduled is removed. Music cover/shop
 links and video thumbnail/date round-trip through the API. PNG/JPEG/WebP uploads
