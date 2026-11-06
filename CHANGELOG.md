@@ -7,7 +7,9 @@
 - Upload chờ tối đa 60 giây, thông báo riêng khi timeout hoặc máy chủ từ chối dung lượng.
 - Ảnh người dùng 3508×4960, 2,474,654 byte tái hiện timeout khi truyền lên Production. Thử request không xác thực cho thấy file lớn nghẽn trước khi đến ứng dụng; chưa xác định thành phần mạng gây nghẽn. Không kết luận lỗi bucket hoặc tài khoản.
 - Bản tối ưu 1358×1920, 123,956 byte đã upload qua Admin local → backend → Supabase thật; preview đọc được, chưa lưu/xuất bản CMS thử.
-- Build và 30/30 tests PASS, gồm lỗi mạng/timeout/503 không mất phiên đã xác minh, khởi tạo offline không cấp quyền, 401/403 đóng quyền và kết quả async cũ không khôi phục phiên đã đăng xuất. Kiểm tra Production được ghi bổ sung sau khi triển khai.
+- Build và 30/30 tests PASS, gồm lỗi mạng/timeout/503 không mất phiên đã xác minh, khởi tạo offline không cấp quyền, 401/403 đóng quyền và kết quả async cũ không khôi phục phiên đã đăng xuất.
+- Đã triển khai runtime commit `2b23ebc` lên Admin Production (`dpl_78kdtit93cPNgctjFzDjsERFaf4c`). Domain `admin.leeanhhuy.com` phục vụ bundle mới; browser dùng phiên Supabase thật upload đúng ảnh gốc, API trả **201** lúc 2026-11-06 13:38:51 UTC và preview 1358×1920 hiển thị thành công, form vẫn mở/đăng nhập. Ảnh chưa có tham chiếu Published trả **404** công khai. CMS vẫn 0 bản ghi; không lưu hoặc xuất bản bài thử.
+- PR [#5](https://github.com/thinhtranphamquang/Landing-page-LAH-admin/pull/5) cần merge vào **main** để các lần triển khai Git sau giữ bản sửa. FE và BE không đổi.
 
 ## 2026-11-06 — Sửa cấu hình Vercel production
 
