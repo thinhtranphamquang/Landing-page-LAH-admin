@@ -58,7 +58,7 @@ Khi làm xong trên máy dùng chung, chọn **Đăng xuất**. Không xóa dữ
 ## 6. Bài viết, Âm nhạc, Video và ảnh
 
 1. Tạo nội dung ở trạng thái **Bản nháp**, điền thông tin và lưu.
-2. Có thể tải ảnh PNG, JPEG hoặc WebP tối đa 5 MB. Chờ tải xong và kiểm tra ảnh trước khi lưu.
+2. Có thể tải ảnh PNG, JPEG hoặc WebP tối đa 5 MB. Ảnh lớn được tự tối ưu cho website, giữ tỷ lệ và không thay đổi file gốc trên máy. Chờ tải xong và kiểm tra ảnh trước khi lưu.
 3. Bài viết cần tóm tắt hoặc link bài; Âm nhạc cần ảnh bìa và link nghe; Video cần link YouTube của video cụ thể.
 4. Khi sẵn sàng, chọn **Đã xuất bản** và lưu. Mở website, tải lại trang để xem.
 5. Để ẩn nội dung, chuyển về **Bản nháp** rồi lưu. Chưa hỗ trợ hẹn giờ xuất bản.
