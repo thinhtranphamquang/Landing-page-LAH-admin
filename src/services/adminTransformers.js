@@ -45,6 +45,7 @@ export function transformBackendProduct(product) {
     title: product.title,
     category: String(product.category_id || "music").toUpperCase(),
     type: product.type,
+    deliveryType: product.delivery_type ?? "",
     price: String(product.price ?? "0"),
     shipsOn: product.ships_on,
     availabilityNote: product.availability_note,
@@ -63,6 +64,7 @@ export function transformAdminStoreToBackend(item) {
     category_id: String(item.category || "MUSIC").toLowerCase(),
     title: item.title,
     type: item.type,
+    delivery_type: item.deliveryType,
     price: Number(item.price),
     status: normalizeBackendStatus(item.status),
     ships_on: item.shipsOn ?? item.ships_on ?? "",
@@ -90,4 +92,15 @@ export function transformGenericModuleToBackend(item) {
     release_date: toBackendDate(item.date),
     show_date: toBackendDate(item.date),
   };
+}
+
+export function transformContentToBackend(pageKey, item) {
+  const fields = {
+    news: ["source", "url", "summary"],
+    music: ["releaseType", "platform", "streamUrl", "shopUrl"],
+    video: ["label", "videoUrl", "teaserUrl"],
+  };
+  return Object.fromEntries(["id", "title", "status", "imageUrl", "date", ...fields[pageKey]]
+    .filter(key => item[key] !== undefined)
+    .map(key => [key, key === "date" ? toBackendDate(item[key]) : item[key]]));
 }

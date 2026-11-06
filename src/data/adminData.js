@@ -123,7 +123,9 @@ export const moduleConfigs = {
       },
       { key: "platform", label: "Platform", type: "text", required: true },
       { key: "streamUrl", label: "Stream URL", type: "url" },
-      { key: "status", label: "Status", type: "select", options: ["Draft", "Scheduled", "Published"], required: true },
+      { key: "shopUrl", label: "Shop URL", type: "text" },
+      { key: "imageUrl", label: "Cover image", type: "text" },
+      { key: "status", label: "Status", type: "select", options: ["Draft", "Published"], required: true },
       { key: "date", label: "Release Date", type: "date", required: true },
     ],
     initialItems: [
@@ -173,8 +175,9 @@ export const moduleConfigs = {
       { key: "source", label: "Source", type: "text", required: true },
       { key: "url", label: "Article URL", type: "url" },
       { key: "date", label: "Publish Date", type: "date", required: true },
-      { key: "status", label: "Status", type: "select", options: ["Draft", "Scheduled", "Published"], required: true },
+      { key: "status", label: "Status", type: "select", options: ["Draft", "Published"], required: true },
       { key: "summary", label: "Summary", type: "textarea" },
+      { key: "imageUrl", label: "Image", type: "text" },
     ],
     initialItems: [
       {
@@ -213,8 +216,10 @@ export const moduleConfigs = {
       { key: "title", label: "Title", type: "text", required: true },
       { key: "label", label: "Label", type: "select", options: ["NEW VIDEO", "FEATURED", "ARCHIVE"], required: true },
       { key: "videoUrl", label: "Video URL", type: "url", required: true },
-      { key: "teaserUrl", label: "Teaser URL", type: "url" },
-      { key: "status", label: "Status", type: "select", options: ["Draft", "Scheduled", "Published"], required: true },
+      { key: "teaserUrl", label: "Teaser URL", type: "text" },
+      { key: "imageUrl", label: "Thumbnail", type: "text" },
+      { key: "date", label: "Date", type: "date" },
+      { key: "status", label: "Status", type: "select", options: ["Draft", "Published"], required: true },
     ],
     initialItems: [
       {
@@ -253,6 +258,7 @@ export const moduleConfigs = {
       { key: "category", label: "Category", type: "select", options: ["MUSIC", "MERCH"], required: true },
       { key: "type", label: "Type", type: "text", required: true },
       { key: "price", label: "Price", type: "number", required: true },
+      { key: "deliveryType", label: "Delivery", type: "select", options: ["DIGITAL", "PHYSICAL"], required: true },
       { key: "status", label: "Status", type: "select", options: ["Live", "Pre-order", "Sold out"], required: true },
       { key: "imageUrl", label: "Image URL or path", type: "text", required: true },
       { key: "shipsOn", label: "Shipping / delivery note", type: "text", required: true },
@@ -331,31 +337,26 @@ export const moduleConfigs = {
     ],
   },
   newsletter: {
+    readOnly: true,
     title: "Manage Newsletter",
     eyebrow: "Subscribers",
     description: "Review and maintain the audience list collected from the public newsletter form.",
     addLabel: "Add Subscriber",
     storageKey: "lah-admin-newsletter",
     columns: [
+      { key: "status", label: "Status" },
       { key: "email", label: "Email" },
       { key: "firstName", label: "First Name" },
       { key: "lastName", label: "Last Name" },
       { key: "country", label: "Country / Region" },
     ],
     fields: [
+      { key: "status", type: "select", options: ["Pending", "Active", "Unsubscribed"] },
       { key: "email", label: "Email", type: "email", required: true },
       { key: "firstName", label: "First Name", type: "text" },
       { key: "lastName", label: "Last Name", type: "text" },
       { key: "country", label: "Country / Region", type: "text" },
     ],
-    initialItems: [
-      {
-        id: "newsletter-demo",
-        email: "fan@example.com",
-        firstName: "LAH",
-        lastName: "Fan",
-        country: "Vietnam",
-      },
-    ],
+    initialItems: [],
   },
 };

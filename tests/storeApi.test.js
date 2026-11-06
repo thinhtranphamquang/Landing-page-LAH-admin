@@ -4,15 +4,15 @@ import { createAdminApi } from "../src/services/adminApiCore.js";
 import { transformBackendProduct, transformAdminStoreToBackend } from "../src/services/adminTransformers.js";
 
 test("editing store-prefixed IDs preserves identity and all detail fields", () => {
-  const row = {product_id: "store-existing", category_id: "merch", title: "Old", type: "PRINT", price: "12.50",
+  const row = {product_id: "store-existing", category_id: "merch", title: "Old", type: "PRINT", delivery_type: "PHYSICAL", price: "12500.00",
     status: "SOLD_OUT", ships_on: "Next month", image_url: "/image.png", availability_note: "Limited", description: ["First", "Second"], href: "/store/product/store-existing"};
   const draft = transformBackendProduct(row);
   draft.title = "New title";
   const payload = transformAdminStoreToBackend(draft);
-  assert.deepEqual(payload, {...row, title: "New title", price: 12.5});
+  assert.deepEqual(payload, {...row, title: "New title", price: 12500});
 });
 test("description editor maps paragraphs, price zero and status to API", () => {
-  const payload = transformAdminStoreToBackend({title:"Release",type:"DIGITAL",category:"MUSIC",price:"0",status:"Pre-order",description:"First\nSecond"});
+  const payload = transformAdminStoreToBackend({title:"Release",type:"DIGITAL",deliveryType:"DIGITAL",category:"MUSIC",price:"0",status:"Pre-order",description:"First\nSecond"});
   assert.equal(payload.product_id, "release-digital");
   assert.equal(payload.price, 0);
   assert.equal(payload.status, "PRE_ORDER");

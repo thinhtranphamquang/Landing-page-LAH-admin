@@ -9,6 +9,7 @@ import {
   pages,
 } from "../data/adminUi";
 import { getAdminEndpoint } from "../services/adminEndpoints";
+import { uploadImage, loadPrivateImage } from "../services/mediaApi";
 import {
   createAdminItem,
   updateAdminItem,
@@ -627,8 +628,18 @@ function EmptyState({ icon = "bag", title, description, children }) {
 }
 function ImageThumb({ value, title = "", large = false }) {
   const [failed, setFailed] = useState(false);
+  const [privateSrc, setPrivateSrc] = useState("");
   useEffect(() => setFailed(false), [value]);
-  const src = safeLink(value, publicSite);
+  useEffect(() => {
+    let active = true, objectUrl;
+    setPrivateSrc("");
+    if (value?.startsWith("/api/media/")) loadPrivateImage(value).then(url => {
+      objectUrl = url;
+      if (active) setPrivateSrc(url); else URL.revokeObjectURL(url);
+    }).catch(() => { if (active) setFailed(true); });
+    return () => { active = false; if (objectUrl) URL.revokeObjectURL(objectUrl); };
+  }, [value]);
+  const src = value?.startsWith("/api/media/") ? privateSrc : safeLink(value, publicSite);
   return (
     <span className={`image-thumb ${large ? "large" : ""}`}>
       {src && !failed ? (
@@ -645,11 +656,11 @@ function ImageThumb({ value, title = "", large = false }) {
     </span>
   );
 }
-function Field({ field, pageKey, value, onChange, error, prefix = "content" }) {
+function Field({ field, pageKey, value, onChange, error, onUpload, prefix = "content" }) {
   const id = `${prefix}-${field.key}`;
   const hint =
     field.key === "status" && pageKey !== "store"
-      ? undefined
+      ? "Bản nháp chỉ dành cho quản trị. Chọn Đã xuất bản để hiện trên website; chuyển lại Bản nháp để ẩn."
       : hints[field.key];
   const props = {
     id,
@@ -701,13 +712,19 @@ function Field({ field, pageKey, value, onChange, error, prefix = "content" }) {
           {...props}
           type={field.type || "text"}
           min={field.type === "number" ? 0 : undefined}
-          step={field.type === "number" ? ".01" : undefined}
+          step={field.type === "number" ? "1" : undefined}
         />
       )}
       {hint && (
         <small id={`${id}-hint`} className="field-hint">
           {hint}
         </small>
+      )}
+      {field.key === "imageUrl" && onUpload && (
+        <label className="button secondary image-upload-button">
+          Tải ảnh từ máy
+          <input className="image-file-input" type="file" accept="image/png,image/jpeg,image/webp" onChange={e => { const file = e.target.files?.[0]; e.target.value = ""; if (file) onUpload(file); }} />
+        </label>
       )}
       {error && (
         <small className="field-error" id={`${id}-error`}>
@@ -734,6 +751,7 @@ function Editor({ pageKey, item, onSaved, onClose, onDirtyChange }) {
   const [errors, setErrors] = useState({});
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [discard, setDiscard] = useState(false);
   const inFlight = useRef(false);
   const summary = useRef(null);
@@ -780,13 +798,23 @@ function Editor({ pageKey, item, onSaved, onClose, onDirtyChange }) {
       setBusy(false);
     }
   };
+  const upload = async file => {
+    if (inFlight.current) return;
+    inFlight.current = true; setBusy(true); setUploading(true); setError("");
+    try {
+      const imageUrl = await uploadImage(file);
+      setDraft(current => ({ ...current, imageUrl }));
+      setErrors(current => { const next = { ...current }; delete next.imageUrl; return next; });
+    } catch (err) { setError(err.message); setTimeout(() => summary.current?.focus(), 0); }
+    finally { inFlight.current = false; setBusy(false); setUploading(false); }
+  };
   const groups =
     pageKey === "store"
       ? [
           {
             title: "Thông tin cơ bản",
             note: "Giúp khách hàng nhận biết sản phẩm.",
-            keys: ["title", "category", "type", "price", "status"],
+            keys: ["title", "category", "type", "deliveryType", "price", "status"],
           },
           {
             title: "Hình ảnh & nội dung",
@@ -874,6 +902,7 @@ function Editor({ pageKey, item, onSaved, onClose, onDirtyChange }) {
                           pageKey={pageKey}
                           value={draft[key]}
                           error={errors[key]}
+                          onUpload={["news", "music", "video"].includes(pageKey) ? upload : undefined}
                           onChange={(name, value) => {
                             setDraft((d) => ({ ...d, [name]: value }));
                             setErrors((current) => {
@@ -908,7 +937,7 @@ function Editor({ pageKey, item, onSaved, onClose, onDirtyChange }) {
             <span className="save-hint">
               <span className={`status-dot ${dirty ? "unsaved" : ""}`} />
               {busy
-                ? "Đang lưu, vui lòng chờ…"
+                ? uploading ? "Đang tải ảnh, vui lòng chờ…" : "Đang lưu, vui lòng chờ…"
                 : dirty
                   ? "Có thay đổi chưa lưu"
                   : "Chưa có thay đổi"}
@@ -925,7 +954,7 @@ function Editor({ pageKey, item, onSaved, onClose, onDirtyChange }) {
               <button type="submit" className="button primary" disabled={busy}>
                 <Icon name="check" />
                 {busy
-                  ? "Đang lưu…"
+                  ? uploading ? "Đang tải ảnh…" : "Đang lưu…"
                   : local
                     ? "Lưu bản nháp trên máy"
                     : "Lưu thay đổi"}
@@ -1033,7 +1062,7 @@ export function CollectionPage({
       setBusy(false);
     }
   };
-  const addButton = (
+  const addButton = config.readOnly ? null : (
     <button
       className="button primary"
       disabled={!ready}
@@ -1049,9 +1078,9 @@ export function CollectionPage({
     if (column.key === "price")
       return (
         <span className="price">
-          {Number(value).toLocaleString("en-US", {
+          {Number(value).toLocaleString("vi-VN", {
             style: "currency",
-            currency: "USD",
+            currency: "VND",
           })}
         </span>
       );
@@ -1211,7 +1240,7 @@ export function CollectionPage({
                 ? "Thử từ khóa khác hoặc xóa bộ lọc để xem tất cả."
                 : local
                   ? "Bạn có thể chuẩn bị nội dung tại đây. Các bản nháp chưa được đưa lên website."
-                  : `Bắt đầu bằng cách thêm ${meta.singular} đầu tiên của bạn.`
+                  : config.readOnly ? "Đăng ký từ website sẽ xuất hiện tại đây." : `Bắt đầu bằng cách thêm ${meta.singular} đầu tiên của bạn.`
             }
           >
             {items.length ? (
@@ -1241,9 +1270,9 @@ export function CollectionPage({
                         {fieldLabel(pageKey, c.key)}
                       </th>
                     ))}
-                    <th scope="col" className="actions-heading">
+                    {!config.readOnly && <th scope="col" className="actions-heading">
                       Thao tác
-                    </th>
+                    </th>}
                   </tr>
                 </thead>
                 <tbody>
@@ -1254,7 +1283,7 @@ export function CollectionPage({
                           {renderCell(c, item, i)}
                         </td>
                       ))}
-                      <td className="row-actions" data-label="Thao tác">
+                      {!config.readOnly && <td className="row-actions" data-label="Thao tác">
                         <button
                           className="button small-button secondary"
                           onClick={() => setEditor({ item })}
@@ -1273,7 +1302,7 @@ export function CollectionPage({
                         >
                           <Icon name="trash" size={18} />
                         </button>
-                      </td>
+                      </td>}
                     </tr>
                   ))}
                 </tbody>
@@ -1313,7 +1342,7 @@ export function CollectionPage({
         <p>
           {pageKey === "store"
             ? "Sau khi lưu, mở cửa hàng và tải lại trang để xem nội dung mới nhất."
-            : "Dùng tìm kiếm để tìm nhanh nội dung. Chọn Sửa để cập nhật thông tin."}
+            : config.readOnly ? "Người đăng ký đang chờ xác nhận email. Chưa thể gửi bản tin khi dịch vụ email chưa được cấu hình." : "Dùng tìm kiếm để tìm nhanh nội dung. Chọn Sửa để cập nhật thông tin."}
           {pageKey === "store" && (
             <>
               {" "}

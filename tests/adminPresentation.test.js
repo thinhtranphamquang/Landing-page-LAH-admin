@@ -45,6 +45,7 @@ test("valid zero-price product keeps contract values and paragraphs", () => {
     title: "Bản nhạc",
     category: "MUSIC",
     type: "Digital",
+    deliveryType: "DIGITAL",
     price: "0",
     status: "Sold out",
     imageUrl: "/images/cover.jpg",

@@ -19,7 +19,7 @@ test("missing content modules are registered in navigation", () => {
   assert.ok(moduleIds.includes("newsletter"));
 });
 
-test("missing content modules expose complete CRUD configuration", () => {
+test("content modules keep their declared editing and read-only boundaries", () => {
   assert.deepEqual(
     moduleConfigs.home.fields.map((field) => field.key),
     ["headline", "heroImage", "ctaLabel"],
@@ -30,19 +30,21 @@ test("missing content modules expose complete CRUD configuration", () => {
   );
   assert.deepEqual(
     moduleConfigs.newsletter.fields.map((field) => field.key),
-    ["email", "firstName", "lastName", "country"],
+    ["status", "email", "firstName", "lastName", "country"],
   );
 
-  for (const key of ["home", "gallery", "newsletter"]) {
+  assert.equal(moduleConfigs.newsletter.readOnly, true);
+  assert.deepEqual(moduleConfigs.newsletter.initialItems, []);
+  for (const key of ["home", "gallery"]) {
     assert.ok(moduleConfigs[key].storageKey);
     assert.ok(moduleConfigs[key].columns.length > 0);
     assert.ok(moduleConfigs[key].initialItems.length > 0);
   }
 });
 
-test("new content modules stay on the local fallback boundary", () => {
+test("newsletter uses the server; unmapped modules stay local", () => {
   assert.equal(getAdminEndpoint("home"), undefined);
   assert.equal(getAdminEndpoint("gallery"), undefined);
-  assert.equal(getAdminEndpoint("newsletter"), undefined);
-  assert.equal(getAdminEndpoint("news"), "/news");
+  assert.equal(getAdminEndpoint("newsletter"), "/admin/newsletter");
+  assert.equal(getAdminEndpoint("news"), "/admin/news");
 });

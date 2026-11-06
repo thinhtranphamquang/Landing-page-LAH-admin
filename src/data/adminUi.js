@@ -60,7 +60,7 @@ export const pages = {
     singular: "người đăng ký",
     icon: "mail",
     description:
-      "Chuẩn bị danh sách liên hệ. Tính năng nhận đăng ký và gửi email chưa kết nối.",
+      "Đăng ký từ website được lưu vào hệ thống. Chưa bật xác nhận hoặc gửi email; danh sách hiện chỉ để xem.",
     add: "Thêm liên hệ",
   },
   settings: {
@@ -89,6 +89,7 @@ export const labels = {
   releaseType: "Loại phát hành",
   platform: "Nền tảng nghe nhạc",
   streamUrl: "Đường dẫn nghe nhạc",
+  shopUrl: "Đường dẫn mua nhạc",
   status: "Trạng thái",
   date: "Ngày",
   source: "Nguồn bài viết",
@@ -99,7 +100,8 @@ export const labels = {
   teaserUrl: "Đường dẫn video giới thiệu",
   category: "Danh mục",
   type: "Loại sản phẩm",
-  price: "Giá bán",
+  price: "Giá bán (VND)",
+  deliveryType: "Hình thức giao hàng",
   imageUrl: "Đường dẫn ảnh",
   shipsOn: "Thông tin giao / nhận",
   availabilityNote: "Thông tin tình trạng",
@@ -122,6 +124,11 @@ export const labels = {
   biography: "Tiểu sử",
 };
 export const optionLabels = {
+  DIGITAL: "Digital — PDF qua email",
+  PHYSICAL: "Hàng vật lý — giao tại Việt Nam",
+  Pending: "Chờ xác nhận email",
+  Active: "Đã xác nhận",
+  Unsubscribed: "Đã hủy đăng ký",
   Live: "Đang bán",
   "Pre-order": "Đặt trước",
   "Sold out": "Hết hàng",
@@ -141,10 +148,10 @@ export const optionLabels = {
 };
 export const hints = {
   title: "Dùng tên ngắn gọn để dễ tìm và nhận biết.",
-  imageUrl: "Dán đường dẫn ảnh đã có. Tải ảnh trực tiếp chưa được hỗ trợ.",
+  imageUrl: "Dán đường dẫn ảnh đã có. Với Bài viết, Âm nhạc và Video, có thể tải ảnh PNG, JPEG hoặc WebP tối đa 5 MB.",
   heroImage: "Dán đường dẫn đầy đủ đến ảnh, bắt đầu bằng https://.",
   price:
-    "Website hiện hiển thị ký hiệu $. Đơn vị tiền tệ cần được xác nhận trước khi bán hàng.",
+    "Nhập số tiền bằng VND, không có phần thập phân. Ví dụ: 99000.",
   type: "Ví dụ: Vinyl, CD, Digital hoặc Áo thun. Giữ đúng loại sản phẩm thực tế.",
   shipsOn: "Ví dụ: Giao từ ngày 30/11 hoặc Gửi hướng dẫn nhận qua email.",
   availabilityNote: "Thông tin khách cần biết, ví dụ: Nhận đặt trước.",
@@ -154,7 +161,7 @@ export const hints = {
   status:
     "Chọn tình trạng thực tế. Sản phẩm hết hàng sẽ không thể thêm vào giỏ.",
   streamUrl: "Dán liên kết Spotify, YouTube hoặc nền tảng nghe nhạc.",
-  videoUrl: "Dán đường dẫn đầy đủ đến video.",
+  videoUrl: "Dán liên kết YouTube đầy đủ của video (watch, youtu.be hoặc shorts).",
   email: "Nhập địa chỉ email hợp lệ. Thao tác này không gửi email.",
 };
 

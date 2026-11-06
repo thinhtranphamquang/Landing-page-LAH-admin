@@ -51,20 +51,33 @@ export function validateDraft(fields, draft, pageKey) {
     else if (
       field.type === "number" &&
       value &&
-      (!Number.isFinite(Number(value)) ||
+      (!Number.isSafeInteger(Number(value)) ||
         Number(value) < 0 ||
-        Number(value) > 9999999999.99)
+        Number(value) > 99999999)
     )
-      errors[field.key] = "Nhập giá từ 0 đến 9.999.999.999,99.";
+      errors[field.key] = "Nhập giá nguyên từ 0 đến 99.999.999 VND.";
     else if (field.type === "select" && !field.options.includes(value))
       errors[field.key] = "Vui lòng chọn một mục trong danh sách.";
     else if (
-      pageKey === "store" &&
-      ["imageUrl", "href"].includes(field.key) &&
+      ["imageUrl", "href", "shopUrl", "teaserUrl"].includes(field.key) &&
       value &&
       !safeLink(value, "https://example.invalid")
     )
       errors[field.key] = "Đường dẫn ảnh hoặc trang không hợp lệ.";
+  }
+  if (["news", "music", "video"].includes(pageKey) && draft.status === "Published") {
+    if (pageKey === "news" && !draft.url?.trim() && !draft.summary?.trim()) errors.summary = "Nhập tóm tắt hoặc đường dẫn bài viết trước khi xuất bản.";
+    if (pageKey === "music") {
+      if (!draft.imageUrl?.trim()) errors.imageUrl = "Thêm ảnh bìa trước khi xuất bản.";
+      if (!draft.streamUrl?.trim()) errors.streamUrl = "Thêm đường dẫn nghe nhạc trước khi xuất bản.";
+    }
+  }
+  if (pageKey === "video" && draft.videoUrl) {
+    try {
+      const url = new URL(draft.videoUrl);
+      const id = url.hostname === "youtu.be" ? url.pathname.slice(1) : url.searchParams.get("v") || (/^\/(embed|shorts)\//.test(url.pathname) ? url.pathname.split("/")[2] : "");
+      if (!["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"].includes(url.hostname) || !/^[\w-]{11}$/.test(id || "")) errors.videoUrl = "Nhập liên kết YouTube của một video cụ thể.";
+    } catch { errors.videoUrl = "Nhập liên kết YouTube hợp lệ."; }
   }
   return errors;
 }

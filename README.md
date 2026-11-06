@@ -40,7 +40,7 @@ other devices. Direct Data API writes remain disabled even for signed-in admins.
 ## Remaining data boundaries
 
 Modules with API mappings report save/delete errors and do not silently persist
-failed server writes locally. Modules without endpoints (Home/Gallery/Newsletter)
+failed server writes locally. Modules without endpoints (Home/Gallery)
 and Profile still use local data. Mapped modules no longer load bundled/localStorage samples on API failure: they
 show an error with retry. Unmapped modules use only explicit local drafts, with a
 visible local-only notice. Dashboard now uses actual load states/counts and task links;
@@ -50,7 +50,7 @@ is not evidence that all CMS, newsletter or checkout features are connected.
 ## Validation
 
 - `npm run build`
-- `npm test` (22 tests: auth, registry, Store service, Vietnamese search/form validation)
+- `npm test` (24 tests: auth, registry, Store service, Vietnamese search/form validation)
 - Backend `npm run test:db` (auth/me, route guards, PostgreSQL CRUD and RLS)
 - Browser: signed-out deep link, legacy localStorage spoofing, wrong credentials,
   real admin login, reload and logout. Never capture passwords/tokens in logs.
@@ -87,3 +87,27 @@ local DB: create/reload/edit/delete, Public detail, zero price/SOLD_OUT, write/r
 retry, local drafts, all routes, keyboard modal navigation, and 375–1440px layouts.
 Vite still reports a bundle-size advisory (~509 kB minified main JS), not a build error.
 No new UI dependency; no production deployment or remote product test data.
+
+
+## Functional update — 2026-11-06
+
+Approved Admin design is preserved. News/Music/Video now use protected `/admin/...`
+APIs, default Draft and explicit Published. Scheduled is removed. Music cover/shop
+links and video thumbnail/date round-trip through the API. PNG/JPEG/WebP uploads
+(up to 5 MiB) use private Supabase Storage through Express; private previews use
+an authenticated blob URL. An image becomes public only while referenced by a
+Published CMS entry. Unreferenced files are retained; media cleanup is not provided.
+
+Newsletter now reads the private server list through `/admin/newsletter`. It has
+search/status filtering and refresh but no manual create/edit/delete controls.
+Pending means waiting for email confirmation; no confirmation or campaign is sent
+until the selected Resend provider is implemented and a sender domain is verified. Demo/local newsletter data is not loaded.
+
+Store prices are whole VND (0..99,999,999). Choose DIGITAL or PHYSICAL independently
+of the display type. Digital means planned PDF/email delivery; physical means
+Vietnam only. Publishing a product does not enable checkout or upload a paid PDF.
+Checkout is currently a server-priced cart review with payment disabled.
+
+Build + 24 tests pass. Backend 45 local integration tests include Admin service
+round-trip and newsletter privacy. Live browser checked CMS publication/upload and
+newsletter reload. Main bundle advisory remains ~513 kB; no deployment this turn.

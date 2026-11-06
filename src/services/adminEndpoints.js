@@ -1,7 +1,8 @@
 const endpointByModule = {
-  news: "/news",
-  music: "/music",
-  video: "/videos",
+  newsletter: "/admin/newsletter",
+  news: "/admin/news",
+  music: "/admin/music",
+  video: "/admin/videos",
   tour: "/tour",
   store: "/products",
 };

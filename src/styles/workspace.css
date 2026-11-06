@@ -2326,3 +2326,8 @@ select[aria-invalid="true"] {
     scroll-behavior: auto !important;
   }
 }
+
+/* Image upload uses the existing button styling and remains keyboard accessible. */
+.image-upload-button { position: relative; width: fit-content; }
+.image-file-input { position: absolute; width: 1px !important; height: 1px; padding: 0 !important; clip-path: inset(50%); overflow: hidden; }
+.image-upload-button:focus-within { outline: 2px solid #2F4F38; outline-offset: 3px; }

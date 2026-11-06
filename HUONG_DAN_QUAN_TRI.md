@@ -1,6 +1,6 @@
 # Quản lý website LAH
 
-Hướng dẫn dành cho người quản lý nội dung. Cập nhật ngày 04/11/2026.
+Hướng dẫn dành cho người quản lý nội dung. Cập nhật ngày 06/11/2026.
 
 ## 1. Bắt đầu
 
@@ -19,12 +19,12 @@ Nút **Xem website** mở website công khai trong tab mới. Dùng **Cài đặ
 | Chưa tải được | Chọn **Thử lại**. Nếu vẫn lỗi, liên hệ người phụ trách. Không cần nhập lại dữ liệu đã lưu trước đó. |
 | Chỉ lưu bản nháp trên máy này | Nội dung chỉ nằm trong trình duyệt hiện tại, chưa xuất hiện trên website và chưa chia sẻ sang thiết bị khác. Xóa dữ liệu trình duyệt có thể làm mất bản nháp. |
 
-Hiện Sản phẩm đã kết nối hệ thống. Trang chủ, Thư viện ảnh, Hồ sơ nghệ sĩ và Người đăng ký còn là bản nháp trên máy. Bài viết, Âm nhạc, Video và Lịch diễn có giao diện quản lý nhưng dịch vụ lưu trữ chưa hoạt động trong bản kiểm tra này.
+Sản phẩm, Bài viết, Âm nhạc, Video và Người đăng ký đã kết nối hệ thống. Trang chủ, Thư viện ảnh và Hồ sơ nghệ sĩ còn lưu bản nháp trên máy. Lịch diễn chưa có dịch vụ hoạt động.
 
 ## 3. Thêm sản phẩm
 
 1. Chọn **Cửa hàng → Sản phẩm → Thêm sản phẩm**.
-2. Điền tên, danh mục, loại sản phẩm và giá. Các ô có dấu `*` là bắt buộc.
+2. Điền tên, danh mục, loại sản phẩm, hình thức giao hàng và giá VND (số nguyên). Chọn Digital cho PDF qua email hoặc Hàng vật lý cho giao trong Việt Nam. Các ô có dấu `*` là bắt buộc.
 3. Chọn tình trạng **Đang bán**, **Đặt trước** hoặc **Hết hàng**. Hết hàng sẽ khóa nút thêm vào giỏ trên website.
 4. Dán đường dẫn ảnh, nhập mô tả. Mỗi dòng mô tả được lưu thành một đoạn. Kiểm tra hình ảnh xem trước.
 5. Điền thông tin giao / nhận và tình trạng để khách hiểu rõ sản phẩm.
@@ -32,9 +32,9 @@ Hiện Sản phẩm đã kết nối hệ thống. Trang chủ, Thư viện ản
 7. Chọn **Lưu thay đổi** và chờ thông báo **Đã lưu thay đổi lên hệ thống**.
 8. Chọn **Mở cửa hàng**, tải lại trang để kiểm tra nội dung vừa cập nhật.
 
-Tải ảnh trực tiếp chưa được hỗ trợ. Nhờ người phụ trách cung cấp đường dẫn ảnh nếu bạn chưa có.
+Ảnh Sản phẩm hiện dùng đường dẫn có sẵn. Bài viết, Âm nhạc và Video đã có nút tải ảnh trực tiếp.
 
-Website hiện hiển thị giá với ký hiệu `$`; đơn vị tiền tệ cần được xác nhận trước khi bán hàng. Lưu danh mục sản phẩm chưa đồng nghĩa thanh toán, xử lý đơn hàng, giao hàng và gửi email đã hoàn tất.
+Website hiển thị giá VND. Checkout hiện chỉ kiểm tra giỏ hàng; chưa nhận thanh toán, tạo đơn hoặc gửi PDF. Hàng vật lý chỉ giao trong Việt Nam và phí ship chưa được chốt.
 
 ## 4. Tìm, sửa hoặc xóa
 
@@ -53,3 +53,20 @@ Nếu hệ thống chưa xác nhận đã lưu, nội dung bạn nhập vẫn đ
 Nếu chưa thể xác nhận đã xóa, đóng hộp xác nhận, tải lại danh sách để biết sản phẩm còn hay đã bị xóa trước khi thử tiếp.
 
 Khi làm xong trên máy dùng chung, chọn **Đăng xuất**. Không xóa dữ liệu trình duyệt khi còn bản nháp cần giữ.
+
+
+## 6. Bài viết, Âm nhạc, Video và ảnh
+
+1. Tạo nội dung ở trạng thái **Bản nháp**, điền thông tin và lưu.
+2. Có thể tải ảnh PNG, JPEG hoặc WebP tối đa 5 MB. Chờ tải xong và kiểm tra ảnh trước khi lưu.
+3. Bài viết cần tóm tắt hoặc link bài; Âm nhạc cần ảnh bìa và link nghe; Video cần link YouTube của video cụ thể.
+4. Khi sẵn sàng, chọn **Đã xuất bản** và lưu. Mở website, tải lại trang để xem.
+5. Để ẩn nội dung, chuyển về **Bản nháp** rồi lưu. Chưa hỗ trợ hẹn giờ xuất bản.
+
+Ảnh nháp trong kho LAH không được công khai. Ảnh đang được nội dung đã xuất bản sử dụng vẫn được công khai. Ẩn/xóa nội dung không xóa file trong kho; hiện chưa có màn hình dọn file thừa. Link ảnh bên ngoài chịu quyền truy cập của nơi lưu ảnh đó.
+
+## 7. Người đăng ký newsletter
+
+Đăng ký từ website được lưu lên hệ thống và xuất hiện tại **Người đăng ký**. Dùng tìm kiếm, lọc trạng thái và **Tải lại danh sách** để kiểm tra. Danh sách hiện chỉ để xem, không thêm/sửa/xóa liên hệ thủ công.
+
+**Chờ xác nhận email** chưa có nghĩa đã gửi email. Dịch vụ gửi và xác nhận email chưa được kết nối. Website chỉ xác nhận đã nhận yêu cầu; không hứa email đã vào hộp thư. Người mua PDF sau này sẽ nhận email giao hàng sau khi thanh toán được xác minh; phần này chưa hoạt động.

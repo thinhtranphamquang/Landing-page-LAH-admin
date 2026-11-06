@@ -4,6 +4,7 @@ import {
   transformBackendProduct,
   transformGenericModuleItem,
   transformGenericModuleToBackend,
+  transformContentToBackend,
 } from "./adminTransformers.js";
 
 function getItemsFromResponse(data, pageKey) {
@@ -20,6 +21,7 @@ function transformFromBackend(pageKey, item) {
 
 function transformToBackend(pageKey, item) {
   if (pageKey === "store") return transformAdminStoreToBackend(item);
+  if (["news", "music", "video"].includes(pageKey)) return transformContentToBackend(pageKey, item);
   return transformGenericModuleToBackend(item);
 }
 
