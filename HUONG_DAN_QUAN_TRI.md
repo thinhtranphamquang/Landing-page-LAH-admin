@@ -69,4 +69,6 @@ Khi làm xong trên máy dùng chung, chọn **Đăng xuất**. Không xóa dữ
 
 Đăng ký từ website được lưu lên hệ thống và xuất hiện tại **Người đăng ký**. Dùng tìm kiếm, lọc trạng thái và **Tải lại danh sách** để kiểm tra. Danh sách hiện chỉ để xem, không thêm/sửa/xóa liên hệ thủ công.
 
-**Chờ xác nhận email** chưa có nghĩa đã gửi email. Dịch vụ gửi và xác nhận email chưa được kết nối. Website chỉ xác nhận đã nhận yêu cầu; không hứa email đã vào hộp thư. Người mua PDF sau này sẽ nhận email giao hàng sau khi thanh toán được xác minh; phần này chưa hoạt động.
+Backend đã kết nối Resend để gửi email xác nhận. **Chờ xác nhận email** nghĩa là người đăng ký chưa hoàn tất xác nhận; không bảo đảm thư đã đến inbox. Sau khi người dùng mở link và bấm xác nhận, trạng thái thành **Active**; hủy nhận tin thành **Unsubscribed**. Chọn **Tải lại danh sách** để thấy trạng thái mới.
+
+Hiện chưa có màn hình soạn/gửi newsletter hàng loạt hoặc kích hoạt liên hệ thủ công. Email giao PDF sau thanh toán cũng chưa hoạt động. Chi tiết thay đổi nằm trong [CHANGELOG.md](CHANGELOG.md).

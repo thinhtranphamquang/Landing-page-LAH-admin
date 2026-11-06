@@ -100,8 +100,10 @@ Published CMS entry. Unreferenced files are retained; media cleanup is not provi
 
 Newsletter now reads the private server list through `/admin/newsletter`. It has
 search/status filtering and refresh but no manual create/edit/delete controls.
-Pending means waiting for email confirmation; no confirmation or campaign is sent
-until the selected Resend provider is implemented and a sender domain is verified. Demo/local newsletter data is not loaded.
+Pending means waiting for email confirmation. The backend now sends a Resend
+confirmation link; Active means the contact confirmed and Unsubscribed means they
+cancelled. Refresh the list after an action. Campaign sending is not implemented;
+Admin cannot manually activate contacts. Demo/local newsletter data is not loaded.
 
 Store prices are whole VND (0..99,999,999). Choose DIGITAL or PHYSICAL independently
 of the display type. Digital means planned PDF/email delivery; physical means
