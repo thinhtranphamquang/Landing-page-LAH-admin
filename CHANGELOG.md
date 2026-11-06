@@ -1,5 +1,14 @@
 # Changelog — LAH Admin
 
+## 2026-11-06 — Sửa cấu hình Vercel production
+
+- Thêm SPA rewrite cho `/admin/login` và các deep link quản trị.
+- Cấu hình API `/api`, Supabase URL/publishable key và Public Site URL trên Production.
+- Giữ nguyên thiết kế và quyền admin từ app_metadata; không tạo lại tài khoản.
+- Build + 24/24 tests đạt; người dùng xác nhận đăng nhập domain thật thành công.
+- Project `landing-page-lah-admin` dùng Production Branch **main** (khác FE/BE dùng release).
+- `.vercelignore` loại env và artifacts riêng khỏi upload CLI.
+
 Ghi nhận theo ngày Asia/Bangkok (UTC+7). Giữ thiết kế người dùng đã duyệt; chưa triển khai production.
 
 ## 2026-11-06 — Đồng bộ tài liệu và công việc local lên GitHub
