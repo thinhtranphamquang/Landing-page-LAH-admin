@@ -1,0 +1,84 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  filterItems,
+  safeLink,
+  validateDraft,
+  mutationMessage,
+} from "../src/utils/adminPresentation.js";
+import { moduleConfigs } from "../src/data/adminData.js";
+import { transformAdminStoreToBackend } from "../src/services/adminTransformers.js";
+
+test("Vietnamese search without accents combines with category and status", () => {
+  const rows = [
+    { title: "Đĩa nhạc LAH", category: "MUSIC", status: "Live" },
+    { title: "Áo thun LAH", category: "MERCH", status: "Sold out" },
+  ];
+  assert.deepEqual(filterItems(rows, "DIA NHAC", "Live", "MUSIC"), [rows[0]]);
+  assert.equal(filterItems(rows, "lah", "Sold out", "MUSIC").length, 0);
+  assert.equal(filterItems(rows, "ao thun").length, 1);
+});
+test("product form reports missing, invalid price and invalid links before write", () => {
+  const errors = validateDraft(
+    moduleConfigs.store.fields,
+    {
+      title: "  ",
+      price: -1,
+      imageUrl: "javascript:alert(1)",
+      status: "Draft",
+    },
+    "store",
+  );
+  for (const key of [
+    "title",
+    "price",
+    "imageUrl",
+    "status",
+    "description",
+    "shipsOn",
+    "availabilityNote",
+  ])
+    assert.ok(errors[key]);
+});
+test("valid zero-price product keeps contract values and paragraphs", () => {
+  const draft = {
+    title: "Bản nhạc",
+    category: "MUSIC",
+    type: "Digital",
+    price: "0",
+    status: "Sold out",
+    imageUrl: "/images/cover.jpg",
+    shipsOn: "Nhận qua email",
+    availabilityNote: "Hết hàng",
+    description: ["Một", "Hai"],
+    href: "",
+  };
+  assert.deepEqual(
+    validateDraft(moduleConfigs.store.fields, draft, "store"),
+    {},
+  );
+  const payload = transformAdminStoreToBackend(draft);
+  assert.equal(payload.status, "SOLD_OUT");
+  assert.equal(payload.price, 0);
+  assert.deepEqual(payload.description, ["Một", "Hai"]);
+});
+test("preview links reject executable schemes and resolve public relative images", () => {
+  assert.equal(safeLink("javascript:alert(1)", "https://lah.example"), null);
+  assert.equal(safeLink("data:text/html,test", "https://lah.example"), null);
+  assert.equal(
+    safeLink("/cover.jpg", "https://lah.example"),
+    "https://lah.example/cover.jpg",
+  );
+});
+test("write failures are actionable Vietnamese messages without claiming local success", () => {
+  assert.match(
+    mutationMessage({ error: { response: { status: 409 } } }),
+    /đã tồn tại/,
+  );
+  assert.match(
+    mutationMessage({ error: { response: { status: 403 } } }),
+    /không có quyền/,
+  );
+  assert.match(mutationMessage({ error: {} }), /Chưa thể xác nhận đã lưu/);
+  assert.match(mutationMessage({ error: {} }, "delete"), /tải lại danh sách/);
+});

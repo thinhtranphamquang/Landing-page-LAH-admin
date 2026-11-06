@@ -1,0 +1,55 @@
+# Quản lý website LAH
+
+Hướng dẫn dành cho người quản lý nội dung. Cập nhật ngày 04/11/2026.
+
+## 1. Bắt đầu
+
+Đăng nhập bằng email và mật khẩu đã được cấp. Nếu chưa có tài khoản hoặc quên mật khẩu, liên hệ người phụ trách website. Không chia sẻ mật khẩu với người khác.
+
+Sau khi đăng nhập, trang **Tổng quan** giúp bạn chọn công việc. Menu bên trái được chia thành Nội dung website, Cửa hàng và Quản trị. Trên điện thoại, bấm nút menu ở góc trên bên trái.
+
+Nút **Xem website** mở website công khai trong tab mới. Dùng **Cài đặt & hướng dẫn** để xem tài khoản hiện tại và các câu hỏi thường gặp.
+
+## 2. Hiểu trạng thái trước khi chỉnh sửa
+
+| Trạng thái | Ý nghĩa và việc cần làm |
+| --- | --- |
+| Đã kết nối | Danh sách đã được tải từ hệ thống. Chờ thông báo lưu thành công sau khi chỉnh sửa. |
+| Chưa có nội dung | Danh sách đang rỗng. Bạn có thể thêm mục đầu tiên. |
+| Chưa tải được | Chọn **Thử lại**. Nếu vẫn lỗi, liên hệ người phụ trách. Không cần nhập lại dữ liệu đã lưu trước đó. |
+| Chỉ lưu bản nháp trên máy này | Nội dung chỉ nằm trong trình duyệt hiện tại, chưa xuất hiện trên website và chưa chia sẻ sang thiết bị khác. Xóa dữ liệu trình duyệt có thể làm mất bản nháp. |
+
+Hiện Sản phẩm đã kết nối hệ thống. Trang chủ, Thư viện ảnh, Hồ sơ nghệ sĩ và Người đăng ký còn là bản nháp trên máy. Bài viết, Âm nhạc, Video và Lịch diễn có giao diện quản lý nhưng dịch vụ lưu trữ chưa hoạt động trong bản kiểm tra này.
+
+## 3. Thêm sản phẩm
+
+1. Chọn **Cửa hàng → Sản phẩm → Thêm sản phẩm**.
+2. Điền tên, danh mục, loại sản phẩm và giá. Các ô có dấu `*` là bắt buộc.
+3. Chọn tình trạng **Đang bán**, **Đặt trước** hoặc **Hết hàng**. Hết hàng sẽ khóa nút thêm vào giỏ trên website.
+4. Dán đường dẫn ảnh, nhập mô tả. Mỗi dòng mô tả được lưu thành một đoạn. Kiểm tra hình ảnh xem trước.
+5. Điền thông tin giao / nhận và tình trạng để khách hiểu rõ sản phẩm.
+6. Có thể để trống Đường dẫn riêng để dùng trang sản phẩm mặc định.
+7. Chọn **Lưu thay đổi** và chờ thông báo **Đã lưu thay đổi lên hệ thống**.
+8. Chọn **Mở cửa hàng**, tải lại trang để kiểm tra nội dung vừa cập nhật.
+
+Tải ảnh trực tiếp chưa được hỗ trợ. Nhờ người phụ trách cung cấp đường dẫn ảnh nếu bạn chưa có.
+
+Website hiện hiển thị giá với ký hiệu `$`; đơn vị tiền tệ cần được xác nhận trước khi bán hàng. Lưu danh mục sản phẩm chưa đồng nghĩa thanh toán, xử lý đơn hàng, giao hàng và gửi email đã hoàn tất.
+
+## 4. Tìm, sửa hoặc xóa
+
+- Tìm theo tên hoặc thông tin sản phẩm. Có thể gõ tiếng Việt không dấu.
+- Dùng danh mục Âm nhạc / Vật phẩm và bộ lọc trạng thái để thu gọn danh sách. **Xóa bộ lọc** đưa danh sách về đầy đủ.
+- Chọn **Sửa**, cập nhật thông tin rồi lưu. Đổi tên không làm đổi mã sản phẩm.
+- Chọn biểu tượng thùng rác để xóa. Kiểm tra tên trong hộp xác nhận; **Giữ lại** để hủy, **Xóa nội dung** để xác nhận. Xóa thành công không thể hoàn tác.
+- Nếu đóng biểu mẫu có thay đổi chưa lưu, chọn **Tiếp tục chỉnh sửa** để giữ nội dung hoặc **Bỏ thay đổi** để đóng.
+
+## 5. Khi có lỗi
+
+Nếu ô nhập chưa hợp lệ, thông báo đầu biểu mẫu chỉ rõ mục cần sửa. Bấm thông báo để đến đúng ô đó.
+
+Nếu hệ thống chưa xác nhận đã lưu, nội dung bạn nhập vẫn được giữ trong biểu mẫu. Kiểm tra kết nối và thử lại. Với sản phẩm báo đã tồn tại, kiểm tra lại danh sách trước khi tạo thêm.
+
+Nếu chưa thể xác nhận đã xóa, đóng hộp xác nhận, tải lại danh sách để biết sản phẩm còn hay đã bị xóa trước khi thử tiếp.
+
+Khi làm xong trên máy dùng chung, chọn **Đăng xuất**. Không xóa dữ liệu trình duyệt khi còn bản nháp cần giữ.
