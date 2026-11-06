@@ -1,0 +1,172 @@
+// Vietnamese presentation only. Internal field/status values stay compatible with the API.
+export const pages = {
+  dashboard: { title: "Tổng quan", icon: "grid", group: "Không gian làm việc" },
+  home: {
+    title: "Trang chủ",
+    singular: "nội dung trang chủ",
+    icon: "home",
+    description: "Chuẩn bị tiêu đề, hình ảnh và nút giới thiệu trên trang chủ.",
+    add: "Thêm nội dung",
+  },
+  news: {
+    title: "Bài viết",
+    singular: "bài viết",
+    icon: "article",
+    description: "Quản lý tin tức và các bài viết về LAH.",
+    add: "Thêm bài viết",
+  },
+  music: {
+    title: "Âm nhạc",
+    singular: "bản phát hành",
+    icon: "music",
+    description: "Sắp xếp album, đĩa đơn và đường dẫn nghe nhạc.",
+    add: "Thêm bản phát hành",
+  },
+  video: {
+    title: "Video",
+    singular: "video",
+    icon: "video",
+    description: "Quản lý video âm nhạc và nội dung giới thiệu.",
+    add: "Thêm video",
+  },
+  tour: {
+    title: "Lịch diễn",
+    singular: "lịch diễn",
+    icon: "calendar",
+    description: "Cập nhật thời gian, địa điểm và thông tin buổi diễn.",
+    add: "Thêm lịch diễn",
+  },
+  gallery: {
+    title: "Thư viện ảnh",
+    singular: "hình ảnh",
+    icon: "image",
+    description: "Chuẩn bị hình ảnh và chú thích cho các hoạt động của LAH.",
+    add: "Thêm hình ảnh",
+  },
+  profile: {
+    title: "Hồ sơ nghệ sĩ",
+    icon: "user",
+    description: "Giới thiệu nghệ sĩ, tiểu sử và thông tin liên hệ.",
+  },
+  store: {
+    title: "Sản phẩm",
+    singular: "sản phẩm",
+    icon: "bag",
+    description: "Quản lý thông tin sản phẩm hiển thị trên cửa hàng LAH.",
+    add: "Thêm sản phẩm",
+  },
+  newsletter: {
+    title: "Người đăng ký",
+    singular: "người đăng ký",
+    icon: "mail",
+    description:
+      "Đăng ký từ website được lưu vào hệ thống. Chưa bật xác nhận hoặc gửi email; danh sách hiện chỉ để xem.",
+    add: "Thêm liên hệ",
+  },
+  settings: {
+    title: "Cài đặt & hướng dẫn",
+    icon: "settings",
+    description: "Thông tin tài khoản và hướng dẫn quản lý website.",
+  },
+};
+
+export const navigation = [
+  { label: "Không gian làm việc", items: ["dashboard"] },
+  {
+    label: "Nội dung website",
+    items: ["home", "news", "music", "video", "tour", "gallery", "profile"],
+  },
+  { label: "Cửa hàng", items: ["store"] },
+  { label: "Quản trị", items: ["newsletter", "settings"] },
+];
+export const pageHref = (key) =>
+  key === "dashboard" ? "/admin" : `/admin/${key}`;
+export const labels = {
+  title: "Tiêu đề",
+  headline: "Tiêu đề chính",
+  heroImage: "Đường dẫn ảnh",
+  ctaLabel: "Nội dung nút bấm",
+  releaseType: "Loại phát hành",
+  platform: "Nền tảng nghe nhạc",
+  streamUrl: "Đường dẫn nghe nhạc",
+  shopUrl: "Đường dẫn mua nhạc",
+  status: "Trạng thái",
+  date: "Ngày",
+  source: "Nguồn bài viết",
+  url: "Đường dẫn bài viết",
+  summary: "Tóm tắt",
+  label: "Nhãn hiển thị",
+  videoUrl: "Đường dẫn video",
+  teaserUrl: "Đường dẫn video giới thiệu",
+  category: "Danh mục",
+  type: "Loại sản phẩm",
+  price: "Giá bán (VND)",
+  deliveryType: "Hình thức giao hàng",
+  imageUrl: "Đường dẫn ảnh",
+  shipsOn: "Thông tin giao / nhận",
+  availabilityNote: "Thông tin tình trạng",
+  description: "Mô tả sản phẩm",
+  href: "Đường dẫn riêng",
+  tourName: "Tên chương trình",
+  city: "Thành phố",
+  venue: "Địa điểm",
+  detailsLabel: "Nội dung nút xem chi tiết",
+  detailsUrl: "Đường dẫn chi tiết",
+  caption: "Chú thích",
+  email: "Email",
+  firstName: "Tên",
+  lastName: "Họ",
+  country: "Quốc gia / khu vực",
+  publicName: "Tên nghệ sĩ",
+  location: "Địa điểm hoạt động",
+  genreTags: "Thể loại âm nhạc",
+  contact: "Liên hệ quản lý",
+  biography: "Tiểu sử",
+};
+export const optionLabels = {
+  DIGITAL: "Digital — PDF qua email",
+  PHYSICAL: "Hàng vật lý — giao tại Việt Nam",
+  Pending: "Chờ xác nhận email",
+  Active: "Đã xác nhận",
+  Unsubscribed: "Đã hủy đăng ký",
+  Live: "Đang bán",
+  "Pre-order": "Đặt trước",
+  "Sold out": "Hết hàng",
+  Draft: "Bản nháp",
+  Scheduled: "Đã lên lịch",
+  Published: "Đã xuất bản",
+  MUSIC: "Âm nhạc",
+  MERCH: "Vật phẩm",
+  ALBUM: "Album",
+  "SINGLE & EP": "Đĩa đơn & EP",
+  COMPILATION: "Tuyển tập",
+  MOVIE: "Nhạc phim",
+  OTHER: "Khác",
+  "NEW VIDEO": "Video mới",
+  FEATURED: "Nổi bật",
+  ARCHIVE: "Lưu trữ",
+};
+export const hints = {
+  title: "Dùng tên ngắn gọn để dễ tìm và nhận biết.",
+  imageUrl: "Dán đường dẫn ảnh đã có. Với Bài viết, Âm nhạc và Video, có thể tải ảnh PNG, JPEG hoặc WebP tối đa 5 MB.",
+  heroImage: "Dán đường dẫn đầy đủ đến ảnh, bắt đầu bằng https://.",
+  price:
+    "Nhập số tiền bằng VND, không có phần thập phân. Ví dụ: 99000.",
+  type: "Ví dụ: Vinyl, CD, Digital hoặc Áo thun. Giữ đúng loại sản phẩm thực tế.",
+  shipsOn: "Ví dụ: Giao từ ngày 30/11 hoặc Gửi hướng dẫn nhận qua email.",
+  availabilityNote: "Thông tin khách cần biết, ví dụ: Nhận đặt trước.",
+  description:
+    "Viết mỗi đoạn trên một dòng. Nội dung này hiển thị trên trang sản phẩm.",
+  href: "Có thể để trống để dùng trang sản phẩm mặc định.",
+  status:
+    "Chọn tình trạng thực tế. Sản phẩm hết hàng sẽ không thể thêm vào giỏ.",
+  streamUrl: "Dán liên kết Spotify, YouTube hoặc nền tảng nghe nhạc.",
+  videoUrl: "Dán liên kết YouTube đầy đủ của video (watch, youtu.be hoặc shorts).",
+  email: "Nhập địa chỉ email hợp lệ. Thao tác này không gửi email.",
+};
+
+export function fieldLabel(pageKey, key) {
+  if (key === "title" && pageKey === "store") return "Tên sản phẩm";
+  if (key === "title" && pageKey === "music") return "Tên bản phát hành";
+  return labels[key] || key;
+}

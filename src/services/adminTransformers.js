@@ -45,29 +45,34 @@ export function transformBackendProduct(product) {
     title: product.title,
     category: String(product.category_id || "music").toUpperCase(),
     type: product.type,
+    deliveryType: product.delivery_type ?? "",
     price: String(product.price ?? "0"),
-    stock: product.status === "SOLD_OUT" ? "0" : "Unlimited",
+    shipsOn: product.ships_on,
+    availabilityNote: product.availability_note,
+    description: product.description,
+    href: product.href,
     status: normalizeAdminStatus(product.status),
     imageUrl: product.image_url,
   };
 }
 
 export function transformAdminStoreToBackend(item) {
-  const productId = item.id?.startsWith("store-") ? toSlug(`${item.title}-${item.type}`) : item.id;
+  const productId = item.id || toSlug(`${item.title}-${item.type}`);
 
   return {
     product_id: productId || toSlug(`${item.title}-${item.type}`),
     category_id: String(item.category || "MUSIC").toLowerCase(),
     title: item.title,
     type: item.type,
-    price: Number(item.price || 0),
+    delivery_type: item.deliveryType,
+    price: Number(item.price),
     status: normalizeBackendStatus(item.status),
-    ships_on: item.shipsOn || item.ships_on || "In stock",
-    image_url: item.imageUrl || "/images/artist-intro.jpg",
-    availability_note: item.availabilityNote || "Managed from LAH Admin.",
+    ships_on: item.shipsOn ?? item.ships_on ?? "",
+    image_url: item.imageUrl ?? "",
+    availability_note: item.availabilityNote ?? "",
     description: Array.isArray(item.description)
       ? item.description
-      : ["Managed product synchronized from LAH Admin."],
+      : String(item.description ?? "").split(/\r?\n/).map((line) => line.trim()).filter(Boolean),
     href: item.href || `/store/product/${productId || toSlug(`${item.title}-${item.type}`)}`,
   };
 }
@@ -87,4 +92,15 @@ export function transformGenericModuleToBackend(item) {
     release_date: toBackendDate(item.date),
     show_date: toBackendDate(item.date),
   };
+}
+
+export function transformContentToBackend(pageKey, item) {
+  const fields = {
+    news: ["source", "url", "summary"],
+    music: ["releaseType", "platform", "streamUrl", "shopUrl"],
+    video: ["label", "videoUrl", "teaserUrl"],
+  };
+  return Object.fromEntries(["id", "title", "status", "imageUrl", "date", ...fields[pageKey]]
+    .filter(key => item[key] !== undefined)
+    .map(key => [key, key === "date" ? toBackendDate(item[key]) : item[key]]));
 }

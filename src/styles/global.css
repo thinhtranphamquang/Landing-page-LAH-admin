@@ -1245,6 +1245,116 @@ img {
   background: rgba(246, 243, 242, 0.68);
 }
 
+.module-toolbar {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid rgba(119, 120, 104, 0.28);
+}
+
+.content-module-page .page-hero h1 {
+  max-width: none;
+  font-size: 4.8rem;
+  letter-spacing: 0.18em;
+  overflow-wrap: anywhere;
+}
+
+.module-toolbar label {
+  display: grid;
+  gap: 0.55rem;
+  width: min(100%, 36rem);
+}
+
+.module-toolbar input {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid rgba(119, 120, 104, 0.38);
+  padding: 0.8rem 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1.2rem;
+  outline: none;
+}
+
+.module-toolbar p {
+  margin: 0;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.module-table {
+  overflow-x: auto;
+}
+
+.module-table-head,
+.module-table-row {
+  display: grid;
+  gap: 1.5rem;
+  align-items: center;
+  min-width: 58rem;
+}
+
+.module-table-head {
+  padding: 0 1.2rem 1.25rem;
+  border-bottom: 1px solid rgba(119, 120, 104, 0.35);
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.module-table-row {
+  min-height: 7.5rem;
+  padding: 1.5rem 1.2rem;
+  border-bottom: 1px solid rgba(119, 120, 104, 0.18);
+}
+
+.module-cell {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.module-cell > span:not(.mobile-column-label) {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.module-cell a {
+  color: inherit;
+}
+
+.module-thumbnail {
+  display: block;
+  width: 5rem;
+  aspect-ratio: 1;
+  object-fit: cover;
+  filter: grayscale(1);
+}
+
+.mobile-column-label {
+  display: none;
+}
+
+.empty-value,
+.module-empty-state {
+  color: var(--muted);
+}
+
+.module-empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 3rem 1.2rem;
+  border-bottom: 1px solid rgba(119, 120, 104, 0.18);
+}
+
+.module-empty-state p {
+  margin: 0;
+}
+
 @media (max-width: 1180px) {
   :root {
     --sidebar-width: 6.5rem;
@@ -1252,6 +1362,10 @@ img {
 
   .admin-workspace {
     padding-inline: 1.8rem;
+  }
+
+  .content-module-page .page-hero h1 {
+    font-size: 4rem;
   }
 
   .dashboard-grid,
@@ -1358,11 +1472,50 @@ img {
     letter-spacing: 0.2em;
   }
 
+  .content-module-page .page-hero h1 {
+    font-size: 1.75rem;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+
   .activity-row,
   .catalog-head,
   .catalog-row,
   .inventory-row {
     grid-template-columns: 1fr;
+  }
+
+  .module-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .module-table {
+    overflow: visible;
+  }
+
+  .module-table-head {
+    display: none;
+  }
+
+  .module-table-row {
+    display: grid;
+    grid-template-columns: 1fr !important;
+    gap: 1.25rem;
+    min-width: 0;
+    padding-inline: 0;
+  }
+
+  .module-cell {
+    display: grid;
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .mobile-column-label {
+    display: inline;
+    color: var(--muted);
+    text-transform: uppercase;
   }
 
   .catalog-head {
