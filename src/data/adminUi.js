@@ -148,7 +148,7 @@ export const optionLabels = {
 };
 export const hints = {
   title: "Dùng tên ngắn gọn để dễ tìm và nhận biết.",
-  imageUrl: "Dán đường dẫn ảnh đã có. Với Bài viết, Âm nhạc và Video, có thể tải ảnh PNG, JPEG hoặc WebP tối đa 5 MB.",
+  imageUrl: "Dán đường dẫn ảnh đã có. Với Bài viết, Âm nhạc và Video, có thể tải ảnh PNG, JPEG hoặc WebP tối đa 5 MB. Ảnh lớn được tự tối ưu để tải nhanh; file gốc trên máy được giữ nguyên.",
   heroImage: "Dán đường dẫn đầy đủ đến ảnh, bắt đầu bằng https://.",
   price:
     "Nhập số tiền bằng VND, không có phần thập phân. Ví dụ: 99000.",

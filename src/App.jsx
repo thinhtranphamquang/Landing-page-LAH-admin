@@ -8,6 +8,7 @@ import React, {
 import { moduleConfigs } from "./data/adminData";
 import { fetchAdminItems } from "./services/adminApi";
 import { getAdminEndpoint } from "./services/adminEndpoints";
+import { createSessionMonitor } from "./services/sessionMonitor.js";
 import { getPageFromRoute } from "./utils/adminRoutes";
 import {
   loginAdmin,
@@ -76,31 +77,26 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
-    let generation = 0;
     window.localStorage.removeItem("lah-admin-authenticated");
     window.localStorage.removeItem("lah-admin-token");
-    const check = async () => {
-      const current = ++generation;
-      try {
-        const user = await verifyAdminSession();
-        if (active && current === generation) {
-          setIsAuthenticated(Boolean(user));
-          setAdminUser(user);
-        }
-      } catch (error) {
-        if (active && current === generation) {
-          setIsAuthenticated(false);
-          setToast(authErrorMessage(error));
-        }
-      } finally {
-        if (active && current === generation) setAuthChecking(false);
-      }
-    };
+    const monitor = createSessionMonitor({
+      verify: verifyAdminSession,
+      onVerified: user => { setIsAuthenticated(true); setAdminUser(user); },
+      onDenied: error => {
+        setIsAuthenticated(false);
+        setAdminUser(null);
+        if (error) setToast(authErrorMessage(error));
+      },
+      onUnavailable: () => setToast("Kết nối xác minh tài khoản đang gián đoạn. Nội dung đang nhập được giữ lại; hệ thống sẽ thử lại."),
+      onSettled: () => setAuthChecking(false),
+    });
+    const check = monitor.check;
     const subscription = supabase?.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_OUT") {
-        generation++;
+        monitor.invalidate();
         if (active) {
           setIsAuthenticated(false);
+          setAdminUser(null);
           setAuthChecking(false);
         }
       } else {
@@ -111,8 +107,9 @@ export default function App() {
       }
     }).data.subscription;
     const denied = () => {
-      generation++;
+      monitor.invalidate();
       setIsAuthenticated(false);
+      setAdminUser(null);
       setToast("Quyền quản trị không còn hiệu lực. Vui lòng đăng nhập lại.");
       void signOutAdmin().catch(() => {});
     };
@@ -122,7 +119,7 @@ export default function App() {
     void check();
     return () => {
       active = false;
-      generation++;
+      monitor.dispose();
       subscription?.unsubscribe();
       window.clearInterval(timer);
       window.removeEventListener("focus", check);

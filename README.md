@@ -33,8 +33,11 @@ users based on email from a request or expose a public role-assignment endpoint.
 On reload, the console waits for server verification before rendering protected
 pages. SDK session refresh supplies request tokens. Auth events, window focus and
 periodic verification recheck access. Backend remains the authority on each write.
-401/403 from the API closes admin access; server/network errors never enable demo
-access. Logout signs out the current Supabase session; it does not sign out all
+401/403 from the API closes admin access. A transient recheck failure preserves an
+already verified editor and its unsaved input, and warns the user; it never grants
+access to a session that has not been verified. Concurrent checks are coalesced;
+stale results after sign-out are ignored. Backend guards still verify every API
+operation. Logout signs out the current Supabase session; it does not sign out all
 other devices. Direct Data API writes remain disabled even for signed-in admins.
 
 ## Remaining data boundaries
@@ -100,7 +103,10 @@ All Vite configuration is build-time; rebuild after changes. Never add backend k
 Approved Admin design is preserved. News/Music/Video now use protected `/admin/...`
 APIs, default Draft and explicit Published. Scheduled is removed. Music cover/shop
 links and video thumbnail/date round-trip through the API. PNG/JPEG/WebP uploads
-(up to 5 MiB) use private Supabase Storage through Express; private previews use
+(originals up to 5 MiB) are decoded and optimized in the browser to a website copy
+up to 1920 px on the long edge and 512 KiB, preserving aspect ratio and leaving the
+original untouched. Large images use WebP quality 0.85, with further downscaling
+when needed. Upload uses private Supabase Storage through Express; private previews use
 an authenticated blob URL. An image becomes public only while referenced by a
 Published CMS entry. Unreferenced files are retained; media cleanup is not provided.
 
