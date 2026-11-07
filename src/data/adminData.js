@@ -123,6 +123,7 @@ export const moduleConfigs = {
       },
       { key: "platform", label: "Platform", type: "text", required: true },
       { key: "streamUrl", label: "Stream URL", type: "url" },
+      { key: "youtubeUrl", label: "YouTube URL", type: "url" },
       { key: "shopUrl", label: "Shop URL", type: "text" },
       { key: "imageUrl", label: "Cover image", type: "text" },
       { key: "status", label: "Status", type: "select", options: ["Draft", "Published"], required: true },

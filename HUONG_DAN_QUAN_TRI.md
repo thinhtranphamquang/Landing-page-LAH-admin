@@ -63,6 +63,12 @@ Khi làm xong trên máy dùng chung, chọn **Đăng xuất**. Không xóa dữ
 4. Khi sẵn sàng, chọn **Đã xuất bản** và lưu. Mở website, tải lại trang để xem.
 5. Để ẩn nội dung, chuyển về **Bản nháp** rồi lưu. Chưa hỗ trợ hẹn giờ xuất bản.
 
+**Âm nhạc:** Nền tảng nghe là tên hiển thị, ví dụ Spotify hoặc Apple Music. Link Stream là địa chỉ bài/album thật trên nền tảng đó. Trường **YouTube / MV — nút View More** nhận link một video YouTube cụ thể; để trống thì không hiện View More. Link Shop là tùy chọn. Thay đổi nhãn nền tảng không tự đổi URL; các bản ghi cũ cần nhập riêng MV và link nghe đúng nếu muốn hai nút dẫn đến hai nơi khác nhau.
+
+**Video:** Đường dẫn video nhận link YouTube cụ thể (watch, youtu.be, Shorts hoặc live). Khi xuất bản, VIDEO dùng video này làm preview tắt tiếng. **Clip giới thiệu MP4 / WebM** chỉ dùng khi đã có file clip riêng có thể phát công khai; nhập URL trực tiếp kết thúc bằng `.mp4`/`.webm` (có thể có query), không nhập trang YouTube vào đây. Để trống là hợp lệ; chức năng tải ảnh không phải chức năng tải clip. Trình duyệt có thể yêu cầu bấm Start preview/Play; chế độ giảm chuyển động không tự phát. Play with sound mở video đầy đủ, Watch on YouTube mở trang gốc khi không nhúng được.
+
+**Ảnh trên landing:** NEWS hiển thị ảnh đã tải lên; ảnh bìa và poster giữ tỷ lệ, có thể có khoảng trống quanh ảnh dọc. Bài không ảnh vẫn hiển thị chữ. Các hướng dẫn link/preview này thuộc bản sửa 07/11, chỉ có trên Production sau khi release cả backend và giao diện mới.
+
 Ảnh nháp trong kho LAH không được công khai. Ảnh đang được nội dung đã xuất bản sử dụng vẫn được công khai. Ẩn/xóa nội dung không xóa file trong kho; hiện chưa có màn hình dọn file thừa. Link ảnh bên ngoài chịu quyền truy cập của nơi lưu ảnh đó.
 
 ## 7. Người đăng ký newsletter

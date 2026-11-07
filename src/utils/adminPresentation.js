@@ -1,3 +1,5 @@
+import { getYouTubeId, isDirectVideoUrl } from "./contentMedia.js";
+
 export function normalizeSearch(value) {
   return String(value ?? "")
     .normalize("NFD")
@@ -72,13 +74,11 @@ export function validateDraft(fields, draft, pageKey) {
       if (!draft.streamUrl?.trim()) errors.streamUrl = "Thêm đường dẫn nghe nhạc trước khi xuất bản.";
     }
   }
-  if (pageKey === "video" && draft.videoUrl) {
-    try {
-      const url = new URL(draft.videoUrl);
-      const id = url.hostname === "youtu.be" ? url.pathname.slice(1) : url.searchParams.get("v") || (/^\/(embed|shorts)\//.test(url.pathname) ? url.pathname.split("/")[2] : "");
-      if (!["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"].includes(url.hostname) || !/^[\w-]{11}$/.test(id || "")) errors.videoUrl = "Nhập liên kết YouTube của một video cụ thể.";
-    } catch { errors.videoUrl = "Nhập liên kết YouTube hợp lệ."; }
-  }
+  const youtubeField = pageKey === "music" ? "youtubeUrl" : pageKey === "video" ? "videoUrl" : null;
+  if (youtubeField && draft[youtubeField] && !getYouTubeId(draft[youtubeField]))
+    errors[youtubeField] = "Nhập liên kết YouTube của một video cụ thể.";
+  if (pageKey === "video" && draft.teaserUrl && !isDirectVideoUrl(draft.teaserUrl))
+    errors.teaserUrl = "Dùng link file .mp4 hoặc .webm. Link YouTube nhập ở Đường dẫn video; có thể để trống clip giới thiệu.";
   return errors;
 }
 

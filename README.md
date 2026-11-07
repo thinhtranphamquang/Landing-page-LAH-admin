@@ -110,6 +110,15 @@ when needed. Upload uses private Supabase Storage through Express; private previ
 an authenticated blob URL. An image becomes public only while referenced by a
 Published CMS entry. Unreferenced files are retained; media cleanup is not provided.
 
+07 Nov media contract: Music has an optional `youtubeUrl` for View More, distinct
+from required `streamUrl` and optional `shopUrl`; `platform` is a display label.
+Video `videoUrl` must identify a YouTube video. Optional `teaserUrl` accepts a direct
+MP4/WebM URL, including a query string; an empty value uses the YouTube preview.
+Deploy the backend field whitelist/validation before this Admin build. Existing
+published URLs are retained and require editorial updates to change destinations.
+Local verification: 32/32 tests + build and browser save/reload into local PostgreSQL;
+the browser Auth service was a fixture, not a new Supabase production login test.
+
 Newsletter now reads the private server list through `/admin/newsletter`. It has
 search/status filtering and refresh but no manual create/edit/delete controls.
 Pending means waiting for email confirmation. The backend now sends a Resend
