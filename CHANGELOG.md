@@ -1,5 +1,14 @@
 # Changelog — LAH Admin
 
+## 2026-11-07 — Làm rõ link Âm nhạc và clip Video
+
+- Thêm trường YouTube / MV tùy chọn (`youtubeUrl`) cho nút View More, độc lập với link nghe Stream và link Shop. Giữ giá trị qua tạo/sửa/lưu/xóa trường/reload.
+- Nhãn/hướng dẫn giải thích nền tảng nghe, link Stream, MV và clip giới thiệu MP4/WebM; clip giới thiệu có thể để trống để dùng YouTube ở VIDEO. Không nhận URL trang YouTube làm link file teaser.
+- Kiểm tra video YouTube cụ thể và clip trực tiếp trước khi lưu. Giữ thiết kế Admin, upload và kiểm tra quyền hiện tại.
+- 32/32 tests + build đạt. Browser QA Admin → Express → PostgreSQL local → public xác nhận link độc lập và validation; Auth QA là giả lập local, không gọi là đăng nhập Supabase end-to-end.
+- Backend mới phải được release trước Admin vì whitelist cũ không nhận `youtubeUrl`. Bản sửa được chuẩn bị cho PR theo yêu cầu commit/push ngày 07/11; chưa merge/deploy Production, dữ liệu Production không bị sửa.
+- Fetch ngày 07/11 xác nhận PR #5 đã vào main `1eae021`; yêu cầu merge PR #5 ở mục cũ đã hoàn tất.
+
 ## 2026-11-06 — Giữ form khi mất kết nối và tối ưu ảnh tải lên
 
 - Sửa việc kiểm tra phiên trên focus/định kỳ: timeout, lỗi mạng và 5xx giữ form của phiên đã xác minh; 401/403, không có phiên hoặc đăng xuất vẫn đóng quyền. Gộp kiểm tra đồng thời và bỏ kết quả cũ sau đăng xuất. Backend vẫn xác minh từng thao tác.

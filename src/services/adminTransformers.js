@@ -97,7 +97,7 @@ export function transformGenericModuleToBackend(item) {
 export function transformContentToBackend(pageKey, item) {
   const fields = {
     news: ["source", "url", "summary"],
-    music: ["releaseType", "platform", "streamUrl", "shopUrl"],
+    music: ["releaseType", "platform", "streamUrl", "shopUrl", "youtubeUrl"],
     video: ["label", "videoUrl", "teaserUrl"],
   };
   return Object.fromEntries(["id", "title", "status", "imageUrl", "date", ...fields[pageKey]]
