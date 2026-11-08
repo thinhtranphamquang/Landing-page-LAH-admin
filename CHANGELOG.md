@@ -1,5 +1,22 @@
 # Changelog — LAH Admin
 
+## 2026-11-08 — Chuẩn bị PR quản lý video nền
+
+- Người dùng đã duyệt thử local và yêu cầu commit/push/tạo PR trên nhánh `codex/video-background-upload`. Bản này gồm upload, chọn hai mốc và xem thử đoạn lặp trong form Video.
+- Build + 35/35 tests, browser 13/13 luồng chính + 5/5 tình huống upload đã đạt trước lượt đóng gói tài liệu này; Auth/Storage QA là giả lập. Không triển khai Production hoặc đưa fixture/tài khoản test vào Git.
+- Chỉ merge Admin sau khi bucket/migrations và backend mới đã sẵn sàng; Production Admin dùng main nên merge sẽ kích hoạt deployment.
+
+## Chưa phát hành — 2026-11-07 — Upload video và chọn đoạn lặp
+
+- Bổ sung khu vực Video nền trong editor hiện có: upload MP4/WebM 50 MB bằng TUS chia khối6MiB, retry, tiến trình và hủy; kiểm tra loại/size/thời lượng trước upload. Giữ bản cũ khi thất bại. Không thay thiết kế chung, auth hoặc upload ảnh.
+- Xem video, nhập hoặc lấy thời điểm hiện tại cho bắt đầu/kết thúc, hiển thị độ dài và phát thử đoạn lặp1–60giây. Lưu số giây vào API, giữ qua reload; thay file reset mốc, bỏ nền xóa cả mốc. Không cắt/transcode file trên server.
+- tus-js-client4.3.1 được ghim phiên bản và lazy-load, không lưu signed token/URL upload vào localStorage. Cần backend/migration/kho video mới trước khi triển khai. Chưa commit/push/PR/deploy.
+
+## Chưa phát hành — 2026-11-07 — Hướng dẫn clip nền landing
+
+- Cập nhật hint của teaserUrl và hướng dẫn quản trị theo nền MP4/WebM riêng: loop toàn bộ clip; thiếu/lỗi dùng poster, Play dùng YouTube. Giải thích cách tự chọn đoạn/thời lượng khi chuẩn bị file. Không thêm upload/cắt video hoặc đổi form/API/auth.
+- Chỉ sửa local theo yêu cầu, chưa commit/push/PR/deploy. Build đạt; không chạy lại suite auth/CRUD vì chỉ đổi nội dung hướng dẫn.
+
 ## 2026-11-07 — Làm rõ link Âm nhạc và clip Video
 
 - Thêm trường YouTube / MV tùy chọn (`youtubeUrl`) cho nút View More, độc lập với link nghe Stream và link Shop. Giữ giá trị qua tạo/sửa/lưu/xóa trường/reload.

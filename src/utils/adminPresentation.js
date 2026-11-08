@@ -1,4 +1,5 @@
 import { getYouTubeId, isDirectVideoUrl } from "./contentMedia.js";
+import { parseVideoTime, videoLoopError } from "./videoLoop.js";
 
 export function normalizeSearch(value) {
   return String(value ?? "")
@@ -33,7 +34,7 @@ export function safeLink(value, base) {
   }
 }
 
-export function validateDraft(fields, draft, pageKey) {
+export function validateDraft(fields, draft, pageKey, videoDuration = 1800) {
   const errors = {};
   for (const field of fields) {
     const value = Array.isArray(draft[field.key])
@@ -79,6 +80,12 @@ export function validateDraft(fields, draft, pageKey) {
     errors[youtubeField] = "Nhập liên kết YouTube của một video cụ thể.";
   if (pageKey === "video" && draft.teaserUrl && !isDirectVideoUrl(draft.teaserUrl))
     errors.teaserUrl = "Dùng link file .mp4 hoặc .webm. Link YouTube nhập ở Đường dẫn video; có thể để trống clip giới thiệu.";
+  if (pageKey === "video") {
+    const loopError = videoLoopError(draft.teaserStartSeconds, draft.teaserEndSeconds, videoDuration);
+    if (loopError) errors.teaserEndSeconds = loopError;
+    if (!draft.teaserUrl && (parseVideoTime(draft.teaserStartSeconds) !== null || parseVideoTime(draft.teaserEndSeconds) !== null))
+      errors.teaserUrl = "Thêm video nền trước khi chọn đoạn lặp.";
+  }
   return errors;
 }
 

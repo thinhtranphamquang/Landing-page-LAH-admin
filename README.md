@@ -1,6 +1,12 @@
 # LAH Admin
 
 Standalone React/Vite administration console with a Vietnamese interface for content editors.
+
+08 Nov release preparation: video upload/loop controls are ready for PR review.
+Merge this Admin change only after the private video bucket, both SQL migrations
+and backend release are complete. Admin main triggers its Production deployment.
+Setup: sibling backend `docs/VIDEO_BACKGROUND_UPLOAD.md`.
+
 See [the user guide](HUONG_DAN_QUAN_TRI.md) and [Admin design system](ADMIN_DESIGN_SYSTEM.md).
 Supabase Auth handles email/password
 login, session persistence, token refresh and local-session logout. No demo login.
@@ -113,11 +119,22 @@ Published CMS entry. Unreferenced files are retained; media cleanup is not provi
 07 Nov media contract: Music has an optional `youtubeUrl` for View More, distinct
 from required `streamUrl` and optional `shopUrl`; `platform` is a display label.
 Video `videoUrl` must identify a YouTube video. Optional `teaserUrl` accepts a direct
-MP4/WebM URL, including a query string; an empty value uses the YouTube preview.
+MP4/WebM URL, including a query string. The pending landing update loops the selected
+segment as a muted native background; missing/failed teasers show the poster.
+YouTube is reserved for the full-video Play modal. Clip start and end are selected
+in the new Admin video editor as `teaserStartSeconds`/`teaserEndSeconds`.
+The pending update supports direct resumable MP4/WebM upload (50 MiB, 1–1800s),
+progress/cancel and a preview of the selected 1–60s loop. Upload is lazy-loaded
+using pinned tus-js-client 4.3.1; signed upload capabilities stay in memory.
+The file is not transcoded/cut; the landing seeks within the original video.
+Deploy backend video registry/Storage policies before enabling these fields in Admin.
 Deploy the backend field whitelist/validation before this Admin build. Existing
 published URLs are retained and require editorial updates to change destinations.
-Local verification: 32/32 tests + build and browser save/reload into local PostgreSQL;
-the browser Auth service was a fixture, not a new Supabase production login test.
+Local verification for this pending feature: 35/35 tests + build; browser main
+13/13 and upload edge cases 5/5 pass, including save/reload into local PostgreSQL,
+multi-chunk retry, cancellation and failed verification preserving the old video.
+Auth/Storage were local fixtures; this is not a live Supabase upload acceptance test.
+The new private bucket and two backend migrations have not been applied remotely.
 
 Newsletter now reads the private server list through `/admin/newsletter`. It has
 search/status filtering and refresh but no manual create/edit/delete controls.

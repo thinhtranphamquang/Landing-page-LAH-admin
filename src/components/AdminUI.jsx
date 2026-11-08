@@ -10,6 +10,7 @@ import {
 } from "../data/adminUi";
 import { getAdminEndpoint } from "../services/adminEndpoints";
 import { uploadImage, loadPrivateImage } from "../services/mediaApi";
+import { VideoBackgroundField } from "./VideoBackgroundField";
 import {
   createAdminItem,
   updateAdminItem,
@@ -752,6 +753,7 @@ function Editor({ pageKey, item, onSaved, onClose, onDirtyChange }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [videoDuration, setVideoDuration] = useState(null);
   const [discard, setDiscard] = useState(false);
   const inFlight = useRef(false);
   const summary = useRef(null);
@@ -770,7 +772,7 @@ function Editor({ pageKey, item, onSaved, onClose, onDirtyChange }) {
   const submit = async (e) => {
     e.preventDefault();
     if (inFlight.current) return;
-    const nextErrors = validateDraft(config.fields, draft, pageKey);
+    const nextErrors = validateDraft(config.fields, draft, pageKey, videoDuration ?? 1800);
     setErrors(nextErrors);
     setError("");
     if (Object.keys(nextErrors).length) {
@@ -894,6 +896,7 @@ function Editor({ pageKey, item, onSaved, onClose, onDirtyChange }) {
                   </div>
                   <div className="field-grid">
                     {group.keys.map((key) => {
+                      if (pageKey === "video" && ["teaserUrl", "teaserStartSeconds", "teaserEndSeconds"].includes(key)) return null;
                       const field = config.fields.find((f) => f.key === key);
                       return field ? (
                         <Field
@@ -932,12 +935,18 @@ function Editor({ pageKey, item, onSaved, onClose, onDirtyChange }) {
                 </section>
               ))}
             </fieldset>
+            {pageKey === "video" && <VideoBackgroundField draft={draft} errors={errors} busy={busy} onDuration={setVideoDuration}
+              onBusyChange={active => { inFlight.current = active; setBusy(active); setUploading(active ? "video" : false); }}
+              onChange={patch => {
+                setDraft(current => ({ ...current, ...patch }));
+                setErrors(current => { const next = { ...current }; Object.keys(patch).forEach(key => delete next[key]); return next; });
+              }} />}
           </div>
           <footer className="editor-footer">
             <span className="save-hint">
               <span className={`status-dot ${dirty ? "unsaved" : ""}`} />
               {busy
-                ? uploading ? "Đang tải ảnh, vui lòng chờ…" : "Đang lưu, vui lòng chờ…"
+                ? uploading ? `Đang tải ${uploading === "video" ? "video" : "ảnh"}, vui lòng chờ…` : "Đang lưu, vui lòng chờ…"
                 : dirty
                   ? "Có thay đổi chưa lưu"
                   : "Chưa có thay đổi"}
@@ -954,7 +963,7 @@ function Editor({ pageKey, item, onSaved, onClose, onDirtyChange }) {
               <button type="submit" className="button primary" disabled={busy}>
                 <Icon name="check" />
                 {busy
-                  ? uploading ? "Đang tải ảnh…" : "Đang lưu…"
+                  ? uploading ? `Đang tải ${uploading === "video" ? "video" : "ảnh"}…` : "Đang lưu…"
                   : local
                     ? "Lưu bản nháp trên máy"
                     : "Lưu thay đổi"}
