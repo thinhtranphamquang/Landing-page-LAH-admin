@@ -98,7 +98,9 @@ export const labels = {
   summary: "Tóm tắt",
   label: "Nhãn hiển thị",
   videoUrl: "Đường dẫn video",
-  teaserUrl: "Clip giới thiệu MP4 / WebM (tùy chọn)",
+  teaserUrl: "Video nền MP4 / WebM (tùy chọn)",
+  teaserStartSeconds: "Bắt đầu đoạn lặp",
+  teaserEndSeconds: "Kết thúc đoạn lặp",
   category: "Danh mục",
   type: "Loại sản phẩm",
   price: "Giá bán (VND)",
@@ -165,8 +167,8 @@ export const hints = {
   streamUrl: "Nút Stream mở liên kết này. Dán link bài hát/album trên Spotify, Apple Music hoặc nền tảng bạn chọn.",
   youtubeUrl: "Link YouTube riêng của bài hát/MV. Nút View More mở link này; để trống sẽ ẩn nút.",
   shopUrl: "Nút Shop mở trang mua nhạc/sản phẩm này. Để trống nếu chưa bán.",
-  videoUrl: "Link YouTube của video cụ thể. Website tự phát tắt tiếng khi cuộn tới VIDEO; nút Play mở bản đầy đủ.",
-  teaserUrl: "Link trực tiếp tới file .mp4 hoặc .webm, không phải link xem YouTube. Để trống để tự phát YouTube ở trên. Clip lỗi sẽ chuyển sang YouTube.",
+  videoUrl: "Link YouTube của video cụ thể cho nút Play mở bản đầy đủ. Video nền tải và chọn đoạn ở bên dưới.",
+  teaserUrl: "Tải MP4/WebM hoặc nhập link file trực tiếp rồi chọn đoạn lặp 1–60 giây. Để trống hoặc clip lỗi thì hiện ảnh bìa.",
   email: "Nhập địa chỉ email hợp lệ. Thao tác này không gửi email.",
 };
 

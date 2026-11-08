@@ -1,3 +1,5 @@
+import { parseVideoTime } from "../utils/videoLoop.js";
+
 export function formatApiDate(value) {
   if (!value) return "";
   if (/^\d{4}\.\d{2}\.\d{2}$/.test(value)) return value;
@@ -98,9 +100,9 @@ export function transformContentToBackend(pageKey, item) {
   const fields = {
     news: ["source", "url", "summary"],
     music: ["releaseType", "platform", "streamUrl", "shopUrl", "youtubeUrl"],
-    video: ["label", "videoUrl", "teaserUrl"],
+    video: ["label", "videoUrl", "teaserUrl", "teaserStartSeconds", "teaserEndSeconds"],
   };
   return Object.fromEntries(["id", "title", "status", "imageUrl", "date", ...fields[pageKey]]
     .filter(key => item[key] !== undefined)
-    .map(key => [key, key === "date" ? toBackendDate(item[key]) : item[key]]));
+    .map(key => [key, key === "date" ? toBackendDate(item[key]) : ["teaserStartSeconds", "teaserEndSeconds"].includes(key) ? parseVideoTime(item[key]) : item[key]]));
 }
