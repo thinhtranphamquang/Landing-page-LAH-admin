@@ -1,5 +1,11 @@
 # Changelog — LAH Admin
 
+## 2026-11-08 — Bàn giao dự án và thiết lập máy mới
+
+- Bổ sung/cập nhật AGENTS, PROJECT_CONTEXT, docs/PROJECT_HANDOFF và docs/NEW_DEVICE_SETUP để phiên mới có đủ context ngay trong Git, không phụ thuộc lịch sử chat/file root máy cũ.
+- Đồng bộ trạng thái tính năng đã merge, Storage/migration đã áp dụng và giới hạn nghiệm thu video Production; chỉnh mô tả scaffold/API/auth lỗi thời. Các mục cũ bên dưới là lịch sử theo ngày, không phải yêu cầu chạy lại migration/merge.
+- Chỉ tài liệu: không đổi runtime, secrets, dữ liệu CMS hoặc cấu hình cloud. Kiểm tra diff/link/path/scripts và dữ liệu nhạy cảm; không chạy lại app suites. Git merge không thay thế live video acceptance.
+
 ## 2026-11-08 — Chuẩn bị PR quản lý video nền
 
 - Người dùng đã duyệt thử local và yêu cầu commit/push/tạo PR trên nhánh `codex/video-background-upload`. Bản này gồm upload, chọn hai mốc và xem thử đoạn lặp trong form Video.
