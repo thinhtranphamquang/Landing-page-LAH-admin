@@ -2,10 +2,13 @@
 
 Standalone React/Vite administration console with a Vietnamese interface for content editors.
 
-08 Nov release preparation: video upload/loop controls are ready for PR review.
-Merge this Admin change only after the private video bucket, both SQL migrations
-and backend release are complete. Admin main triggers its Production deployment.
-Setup: sibling backend `docs/VIDEO_BACKGROUND_UPLOAD.md`.
+Start with [AGENTS.md](AGENTS.md), [project context](PROJECT_CONTEXT.md),
+[current handoff](docs/PROJECT_HANDOFF.md) and [new-device setup](docs/NEW_DEVICE_SETUP.md).
+08 Nov: private video bucket, both migrations and backend release are complete;
+Admin PR7 has merged into main. Its deployment and live upload acceptance have not
+been verified in this documentation task. Admin main triggers Production deployment.
+Backend runbook: `docs/VIDEO_BACKGROUND_UPLOAD.md`. Dated test notes below retain
+their original scope; they do not replace the current handoff.
 
 See [the user guide](HUONG_DAN_QUAN_TRI.md) and [Admin design system](ADMIN_DESIGN_SYSTEM.md).
 Supabase Auth handles email/password
@@ -59,7 +62,7 @@ is not evidence that all CMS, newsletter or checkout features are connected.
 ## Validation
 
 - `npm run build`
-- `npm test` (24 tests: auth, registry, Store service, Vietnamese search/form validation)
+- `npm test` (latest video feature baseline: 35 tests; auth, CMS/Store, forms and video loop)
 - Backend `npm run test:db` (auth/me, route guards, PostgreSQL CRUD and RLS)
 - Browser: signed-out deep link, legacy localStorage spoofing, wrong credentials,
   real admin login, reload and logout. Never capture passwords/tokens in logs.
@@ -103,7 +106,7 @@ No new UI dependency; no production deployment or remote product test data.
 Production update: `admin.leeanhhuy.com` now has SPA routing and the correct API,
 Supabase publishable settings and website URL. User confirmed production login.
 Vercel project `landing-page-lah-admin` uses Production Branch `main`; FE/BE use
-`release`. Review/merge `codex/vercel-production-fix` before subsequent Git releases.
+`release`. The old `codex/vercel-production-fix` was merged; do not merge it again.
 All Vite configuration is build-time; rebuild after changes. Never add backend keys.
 
 Approved Admin design is preserved. News/Music/Video now use protected `/admin/...`
@@ -119,22 +122,23 @@ Published CMS entry. Unreferenced files are retained; media cleanup is not provi
 07 Nov media contract: Music has an optional `youtubeUrl` for View More, distinct
 from required `streamUrl` and optional `shopUrl`; `platform` is a display label.
 Video `videoUrl` must identify a YouTube video. Optional `teaserUrl` accepts a direct
-MP4/WebM URL, including a query string. The pending landing update loops the selected
+MP4/WebM URL, including a query string. The landing loops the selected
 segment as a muted native background; missing/failed teasers show the poster.
 YouTube is reserved for the full-video Play modal. Clip start and end are selected
 in the new Admin video editor as `teaserStartSeconds`/`teaserEndSeconds`.
-The pending update supports direct resumable MP4/WebM upload (50 MiB, 1–1800s),
+The video editor supports direct resumable MP4/WebM upload (50 MiB, 1–1800s),
 progress/cancel and a preview of the selected 1–60s loop. Upload is lazy-loaded
 using pinned tus-js-client 4.3.1; signed upload capabilities stay in memory.
 The file is not transcoded/cut; the landing seeks within the original video.
 Deploy backend video registry/Storage policies before enabling these fields in Admin.
 Deploy the backend field whitelist/validation before this Admin build. Existing
 published URLs are retained and require editorial updates to change destinations.
-Local verification for this pending feature: 35/35 tests + build; browser main
+Local verification for this feature (07 Nov): 35/35 tests + build; browser main
 13/13 and upload edge cases 5/5 pass, including save/reload into local PostgreSQL,
 multi-chunk retry, cancellation and failed verification preserving the old video.
 Auth/Storage were local fixtures; this is not a live Supabase upload acceptance test.
-The new private bucket and two backend migrations have not been applied remotely.
+The new private bucket and two backend migrations were applied on 08 Nov.
+See the handoff for source-to-remote migration version mapping; do not reapply blindly.
 
 Newsletter now reads the private server list through `/admin/newsletter`. It has
 search/status filtering and refresh but no manual create/edit/delete controls.

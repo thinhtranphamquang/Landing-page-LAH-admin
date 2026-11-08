@@ -1,25 +1,26 @@
-# LAH Admin FE Instructions
+# LAH Admin — hướng dẫn cho phiên làm việc mới
 
-Before doing any task in this repo, read:
+## Đọc trước khi sửa
 
-1. `README.md`
-2. `package.json`
-3. `../Landing-page-LAH-fe/PROJECT_CONTEXT.md` if the sibling Public FE repo exists
-4. `../Landing-page-LAH-fe/LAH_DESIGN_SYSTEM.md` if the sibling Public FE repo exists
+1. `PROJECT_CONTEXT.md`, `docs/PROJECT_HANDOFF.md`.
+2. `README.md`, `package.json`, `ADMIN_DESIGN_SYSTEM.md`, `HUONG_DAN_QUAN_TRI.md`.
+3. `docs/NEW_DEVICE_SETUP.md` nếu đổi máy; source service/form liên quan.
 
-This repo is the standalone Admin FE for LAH. Only edit this repo when the task concerns admin login, admin dashboard, admin CRUD, admin service integration, or admin-facing data management.
+Repo này phụ trách console quản trị riêng. Public UI ở `Landing-page-LAH-fe`, API/DB ở `Landing-page-LAH-be`; nếu sửa chéo, đọc AGENTS tương ứng. Context Admin đã đầy đủ trong repo này; đọc design system FE khi task thực sự cần đồng bộ Public UI, không coi sibling repo là điều kiện để hiểu Admin.
 
-## Project Rules
+## Quy tắc
 
-- This repo uses React + Vite.
-- Admin UI should be practical and operational, not a copy of the public artist landing page.
-- It can share LAH typography and brand accents, but avoid using the public landing page's large decorative layouts for admin workflows.
-- Current admin data may use local mock/localStorage behavior; when backend integration is requested, route calls through the service layer in `src/services/`.
-- Keep Admin CRUD aligned with Public FE and Backend needs for `NEWS`, `MUSIC`, `VIDEO`, `STORE`, `TOUR`, `GALLERY`, `PROFILE`, and `NEWSLETTER`.
-- Do not hardcode production secrets or real credentials in frontend code.
-- Run `npm run build` after code changes unless the change is docs-only.
+- React/Vite, CSS thủ công, giao diện tiếng Việt đã được người dùng duyệt 06/11. Giữ thiết kế `AdminUI.jsx`/`workspace.css`, không tự redesign hoặc thêm UI framework.
+- Giữ auth Supabase thật + `/api/auth/me`; chỉ backend app_metadata admin cấp quyền. Không demo credential/localStorage flag/user_metadata/email allowlist.
+- API/service trong `src/services/`. News/Music/Video/Store lưu server; Newsletter chỉ đọc; Home/Gallery/Profile còn local draft. Tour có mapping nhưng backend chưa mount. Không sample fallback hoặc giả lưu thành công khi server lỗi.
+- Form giữ input khi lỗi, xác nhận bỏ draft, busy guard, keyboard/focus, loading/error/empty/retry. Recheck mạng/5xx giữ editor đã xác minh; 401/403/sign-out vẫn đóng quyền. Backend guard mọi write.
+- Video upload dùng private Storage ticket, progress/cancel/retry và selected loop; không log/lưu capability hoặc signed URL. Upload không tự save/publish. Không đổi YouTube thành nguồn background hay tự đưa clip QA lên cloud.
+- Vite chỉ nhận API/Public URL, Supabase URL/publishable key; không DB/service-role/Resend/signing secret. Không ghi đè env đã có. Không tạo lại admin hoặc nới role để chữa deployment.
+- Kiểm tra Git status/HEAD/diff trước; fetch khi đối chiếu remote. Không reset/clean/stash công việc người dùng. Nhánh mới `codex/`; stage explicit file đúng scope. Main là Production Branch; không tự merge/deploy từ checklist.
 
-## Git Safety
+## Kiểm chứng và bàn giao
 
-- The worktree may contain unrelated user or generated changes. Do not revert them.
-- Stage and commit only files relevant to the current task.
+- Code: `npm test`, `npm run build`; contract/auth/write thay đổi cần backend integration local và browser flow phù hợp. Video fixture không chứng minh Supabase Production upload.
+- Docs-only: kiểm tra link/path, diff, scripts và secret; không cần chạy lại app suites.
+- Hướng dẫn máy mới phân biệt DB local và Storage thật; không thử upload/email/CMS Production khi chỉ setup local. Không dùng PID lịch sử để dừng QA.
+- Cập nhật docs đã track với ngày/source/test/giới hạn. `docs/PROJECT_HANDOFF.md` và `docs/NEW_DEVICE_SETUP.md` có bản đồng nhất trong ba repo; cập nhật cùng đợt khi thông tin chung đổi. Không lưu credentials hoặc dữ liệu người dùng vào bàn giao.

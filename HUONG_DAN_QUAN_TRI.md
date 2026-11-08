@@ -65,7 +65,7 @@ Khi làm xong trên máy dùng chung, chọn **Đăng xuất**. Không xóa dữ
 
 **Âm nhạc:** Nền tảng nghe là tên hiển thị, ví dụ Spotify hoặc Apple Music. Link Stream là địa chỉ bài/album thật trên nền tảng đó. Trường **YouTube / MV — nút View More** nhận link một video YouTube cụ thể; để trống thì không hiện View More. Link Shop là tùy chọn. Thay đổi nhãn nền tảng không tự đổi URL; các bản ghi cũ cần nhập riêng MV và link nghe đúng nếu muốn hai nút dẫn đến hai nơi khác nhau.
 
-**Video — chức năng mới đang duyệt local, chưa phát hành:** Đường dẫn video nhận link YouTube cụ thể cho nút **Play** mở bản đầy đủ có tiếng. Nền dùng video MP4/WebM riêng, tắt tiếng, không có controls hoặc logo YouTube.
+**Video — upload và chọn đoạn lặp:** Đường dẫn video nhận link YouTube cụ thể cho nút **Play** mở bản đầy đủ có tiếng. Nền dùng video MP4/WebM riêng, tắt tiếng, không có controls hoặc logo YouTube. Tính năng đã merge; trạng thái triển khai và bước nghiệm thu thật còn lại được ghi trong [bàn giao](docs/PROJECT_HANDOFF.md).
 
 1. Vào **Video → Thêm video** hoặc **Sửa**, điền tên và link YouTube.
 2. Trong **Video nền & đoạn lặp**, chọn **Tải video nền**. Nhận MP4/WebM tối đa 50 MB, dài 1 giây đến 30 phút; ưu tiên MP4 H.264 ở 720p/1080p. Upload hiển thị phần trăm, tự thử lại khi gián đoạn ngắn và có nút **Hủy tải video**. Chờ kiểm tra file hoàn tất; lỗi/hủy không thay video cũ.

@@ -1,6 +1,6 @@
 # LAH Admin — giao diện cho người quản lý nội dung
 
-Cập nhật 04/11/2026. Áp dụng cho Admin React/Vite, CSS thủ công. Không thay đổi thiết kế Public FE.
+Cập nhật trạng thái 08/11/2026; thiết kế được duyệt 06/11 giữ nguyên. Áp dụng cho Admin React/Vite, CSS thủ công. Không thay đổi thiết kế Public FE. Hiện trạng liên repo: [bàn giao](docs/PROJECT_HANDOFF.md).
 
 ## Mục tiêu
 
@@ -29,9 +29,9 @@ Người không chuyên kỹ thuật tìm được công việc cần làm, hi�
 
 ## Tính trung thực của dữ liệu
 
-Không có doanh thu, đơn hàng, hoạt động hoặc tồn kho mẫu trên Dashboard. Đếm nội dung chỉ khi service đã tải được; lỗi không được đổi thành số 0 như thể dữ liệu hợp lệ. Giá `$` là cách hiển thị kế thừa; currency chưa được quyết định thêm ở lượt thiết kế.
+Không có doanh thu, đơn hàng, hoạt động hoặc tồn kho mẫu trên Dashboard. Đếm nội dung chỉ khi service đã tải được; lỗi không được đổi thành số 0 như thể dữ liệu hợp lệ. Store hiện dùng giá nguyên VND và DIGITAL/PHYSICAL theo quyết định đã chốt.
 
-Home/Gallery/Newsletter/Profile chỉ lưu local; News/Music/Video/Tour đang lỗi endpoint, cần hoàn thiện backend riêng. Store giữ nguyên service/transformer/API; đổi nhãn Việt không đổi enum nội bộ hoặc ID.
+Home/Gallery/Profile còn local draft. News/Music/Video đã có protected CMS server, Draft/Published; Newsletter đọc server và không có manual edit/activate. Tour có mapping nhưng backend chưa mount. Store giữ service/transformer/API; đổi nhãn Việt không đổi enum nội bộ hoặc ID. Video có upload/chọn loop trong form hiện hành; xem hướng dẫn quản trị, không tự redesign toàn Admin.
 
 ## File và kiểm thử
 
@@ -40,5 +40,5 @@ Home/Gallery/Newsletter/Profile chỉ lưu local; News/Music/Video/Tour đang l�
 - `src/data/adminUi.js`: nhãn tiếng Việt và hint; `src/utils/adminPresentation.js`: tìm kiếm, validation, URL preview, thông báo lỗi.
 - `src/styles/workspace.css`: style hiện hành. CSS cũ được giữ ở `global.css` nhưng không còn import.
 - `VITE_PUBLIC_SITE_URL`: URL Public FE cho link/ảnh tương đối; cấu hình đúng trước staging/production.
-- Build và 22 tests đạt. Browser QA: desktop/mobile 375/768/1024/1440px; Supabase session thật + DB local; create/edit/reload/delete, Public phản ánh dữ liệu, giữ draft khi 503, empty/error/retry, modal focus, signed-out gate và local draft CRUD.
+- Baseline thiết kế 04/11: build và 22 tests đạt. Browser QA: desktop/mobile 375/768/1024/1440px; Supabase session thật + DB local; create/edit/reload/delete, Public phản ánh dữ liệu, giữ draft khi 503, empty/error/retry, modal focus, signed-out gate và local draft CRUD. Bộ video 07/11: 35 tests + build; xem handoff cho phạm vi fixture và phần chưa nghiệm thu cloud.
 - Artifact QA trong `output/playwright/` được ignore. Đây là kiểm tra local, chưa phải nghiệm thu staging/production hoặc usability test với người nhận bàn giao thực tế.
