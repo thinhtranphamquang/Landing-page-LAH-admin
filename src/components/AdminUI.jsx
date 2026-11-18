@@ -753,7 +753,6 @@ function Editor({ pageKey, item, onSaved, onClose, onDirtyChange }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [videoDuration, setVideoDuration] = useState(null);
   const [discard, setDiscard] = useState(false);
   const inFlight = useRef(false);
   const summary = useRef(null);
@@ -772,7 +771,7 @@ function Editor({ pageKey, item, onSaved, onClose, onDirtyChange }) {
   const submit = async (e) => {
     e.preventDefault();
     if (inFlight.current) return;
-    const nextErrors = validateDraft(config.fields, draft, pageKey, videoDuration ?? 1800);
+    const nextErrors = validateDraft(config.fields, draft, pageKey);
     setErrors(nextErrors);
     setError("");
     if (Object.keys(nextErrors).length) {
@@ -896,7 +895,7 @@ function Editor({ pageKey, item, onSaved, onClose, onDirtyChange }) {
                   </div>
                   <div className="field-grid">
                     {group.keys.map((key) => {
-                      if (pageKey === "video" && ["teaserUrl", "teaserStartSeconds", "teaserEndSeconds"].includes(key)) return null;
+                      if (pageKey === "video" && key === "teaserUrl") return null;
                       const field = config.fields.find((f) => f.key === key);
                       return field ? (
                         <Field
@@ -935,7 +934,7 @@ function Editor({ pageKey, item, onSaved, onClose, onDirtyChange }) {
                 </section>
               ))}
             </fieldset>
-            {pageKey === "video" && <VideoBackgroundField draft={draft} errors={errors} busy={busy} onDuration={setVideoDuration}
+            {pageKey === "video" && <VideoBackgroundField draft={draft} errors={errors} busy={busy}
               onBusyChange={active => { inFlight.current = active; setBusy(active); setUploading(active ? "video" : false); }}
               onChange={patch => {
                 setDraft(current => ({ ...current, ...patch }));

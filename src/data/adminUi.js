@@ -99,8 +99,6 @@ export const labels = {
   label: "Nhãn hiển thị",
   videoUrl: "Đường dẫn video",
   teaserUrl: "Video nền MP4 / WebM (tùy chọn)",
-  teaserStartSeconds: "Bắt đầu đoạn lặp",
-  teaserEndSeconds: "Kết thúc đoạn lặp",
   category: "Danh mục",
   type: "Loại sản phẩm",
   price: "Giá bán (VND)",

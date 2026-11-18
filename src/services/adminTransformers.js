@@ -1,4 +1,3 @@
-import { parseVideoTime } from "../utils/videoLoop.js";
 
 export function formatApiDate(value) {
   if (!value) return "";
@@ -100,9 +99,11 @@ export function transformContentToBackend(pageKey, item) {
   const fields = {
     news: ["source", "url", "summary"],
     music: ["releaseType", "platform", "streamUrl", "shopUrl", "youtubeUrl"],
-    video: ["label", "videoUrl", "teaserUrl", "teaserStartSeconds", "teaserEndSeconds"],
+    video: ["label", "videoUrl", "teaserUrl"],
   };
-  return Object.fromEntries(["id", "title", "status", "imageUrl", "date", ...fields[pageKey]]
+  const result = Object.fromEntries(["id", "title", "status", "imageUrl", "date", ...fields[pageKey]]
     .filter(key => item[key] !== undefined)
-    .map(key => [key, key === "date" ? toBackendDate(item[key]) : ["teaserStartSeconds", "teaserEndSeconds"].includes(key) ? parseVideoTime(item[key]) : item[key]]));
+    .map(key => [key, key === "date" ? toBackendDate(item[key]) : item[key]]));
+  // Clear legacy trim metadata on save, including records edited in older Admin.
+  return pageKey === 'video' ? { ...result, teaserStartSeconds: null, teaserEndSeconds: null } : result;
 }
