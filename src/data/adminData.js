@@ -218,8 +218,6 @@ export const moduleConfigs = {
       { key: "label", label: "Label", type: "select", options: ["NEW VIDEO", "FEATURED", "ARCHIVE"], required: true },
       { key: "videoUrl", label: "Video URL", type: "url", required: true },
       { key: "teaserUrl", label: "Teaser URL", type: "text" },
-      { key: "teaserStartSeconds", label: "Loop start", type: "video-time" },
-      { key: "teaserEndSeconds", label: "Loop end", type: "video-time" },
       { key: "imageUrl", label: "Thumbnail", type: "text" },
       { key: "date", label: "Date", type: "date" },
       { key: "status", label: "Status", type: "select", options: ["Draft", "Published"], required: true },

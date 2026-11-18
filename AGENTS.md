@@ -14,7 +14,7 @@ Repo này phụ trách console quản trị riêng. Public UI ở `Landing-page-
 - Giữ auth Supabase thật + `/api/auth/me`; chỉ backend app_metadata admin cấp quyền. Không demo credential/localStorage flag/user_metadata/email allowlist.
 - API/service trong `src/services/`. News/Music/Video/Store lưu server; Newsletter chỉ đọc; Home/Gallery/Profile còn local draft. Tour có mapping nhưng backend chưa mount. Không sample fallback hoặc giả lưu thành công khi server lỗi.
 - Form giữ input khi lỗi, xác nhận bỏ draft, busy guard, keyboard/focus, loading/error/empty/retry. Recheck mạng/5xx giữ editor đã xác minh; 401/403/sign-out vẫn đóng quyền. Backend guard mọi write.
-- Video upload dùng private Storage ticket, progress/cancel/retry và selected loop; không log/lưu capability hoặc signed URL. Upload không tự save/publish. Không đổi YouTube thành nguồn background hay tự đưa clip QA lên cloud.
+- Video upload dùng private Storage ticket, progress/cancel/retry và preview lặp toàn clip cắt sẵn; không log/lưu capability hoặc signed URL. Upload không tự save/publish. Không đổi YouTube thành nguồn background hay tự đưa clip QA lên cloud.
 - Vite chỉ nhận API/Public URL, Supabase URL/publishable key; không DB/service-role/Resend/signing secret. Không ghi đè env đã có. Không tạo lại admin hoặc nới role để chữa deployment.
 - Kiểm tra Git status/HEAD/diff trước; fetch khi đối chiếu remote. Không reset/clean/stash công việc người dùng. Nhánh mới `codex/`; stage explicit file đúng scope. Main là Production Branch; không tự merge/deploy từ checklist.
 

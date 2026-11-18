@@ -65,17 +65,16 @@ Khi làm xong trên máy dùng chung, chọn **Đăng xuất**. Không xóa dữ
 
 **Âm nhạc:** Nền tảng nghe là tên hiển thị, ví dụ Spotify hoặc Apple Music. Link Stream là địa chỉ bài/album thật trên nền tảng đó. Trường **YouTube / MV — nút View More** nhận link một video YouTube cụ thể; để trống thì không hiện View More. Link Shop là tùy chọn. Thay đổi nhãn nền tảng không tự đổi URL; các bản ghi cũ cần nhập riêng MV và link nghe đúng nếu muốn hai nút dẫn đến hai nơi khác nhau.
 
-**Video — upload và chọn đoạn lặp:** Đường dẫn video nhận link YouTube cụ thể cho nút **Play** mở bản đầy đủ có tiếng. Nền dùng video MP4/WebM riêng, tắt tiếng, không có controls hoặc logo YouTube. Tính năng đã merge; trạng thái triển khai và bước nghiệm thu thật còn lại được ghi trong [bàn giao](docs/PROJECT_HANDOFF.md).
+**Video — clip nền cắt sẵn (bản sửa 18/11, chưa deploy):** Link YouTube dành cho nút **Play** mở bản đầy đủ có tiếng. Nền dùng file MP4/WebM riêng, tắt tiếng, lặp toàn bộ file.
 
-1. Vào **Video → Thêm video** hoặc **Sửa**, điền tên và link YouTube.
-2. Trong **Video nền & đoạn lặp**, chọn **Tải video nền**. Nhận MP4/WebM tối đa 50 MB, dài 1 giây đến 30 phút; ưu tiên MP4 H.264 ở 720p/1080p. Upload hiển thị phần trăm, tự thử lại khi gián đoạn ngắn và có nút **Hủy tải video**. Chờ kiểm tra file hoàn tất; lỗi/hủy không thay video cũ.
-3. Xem video, nhập **Bắt đầu / Kết thúc** theo phút:giây (hỗ trợ phần thập phân), hoặc tua tới khung hình mong muốn rồi bấm **Lấy thời điểm đang xem** dưới mốc tương ứng. Ví dụ `01:20`–`01:32` tạo đoạn lặp 12 giây. Đoạn phải dài 1–60 giây và nằm trong video. File gốc được giữ nguyên; đây là chọn phạm vi phát, không xuất/cắt file mới.
-4. Bấm **Phát thử đoạn lặp**. Khi thay file, hai mốc trở về 0–15 giây (hoặc hết video nếu ngắn hơn), tránh giữ mốc của file cũ. Có thể nhập link MP4/WebM trực tiếp thay upload; link bên ngoài phụ thuộc quyền truy cập của nơi lưu.
-5. Chọn nhãn **Video mới**, trạng thái **Đã xuất bản**, bấm **Lưu thay đổi** rồi tải lại website. Nên chỉ giữ một Video mới; chuyển video cũ sang **Lưu trữ**. Website ưu tiên NEW VIDEO, rồi FEATURED, rồi mục Published đầu tiên.
+1. Dùng công cụ riêng cắt đúng đoạn muốn lặp **trước khi upload**. Nên xuất clip 5–15 giây, 720p, khoảng 2–5 MB để khách mới tải nhanh. Admin không cắt/nén video.
+2. Vào **Video → Thêm video/Sửa**, nhập tên và link YouTube. Trong **Video nền**, chọn **Tải video nền**. Giới hạn vẫn 50 MB, dài 1 giây–30 phút. Upload có tiến trình, retry và Hủy; hủy/lỗi giữ link cũ.
+3. Bấm **Phát lặp toàn bộ clip** để kiểm tra. Không còn ô Bắt đầu/Kết thúc hoặc mặc định 15 giây. Có thể dùng link MP4/WebM trực tiếp nếu nơi lưu cho phép.
+4. Chọn nhãn **Video mới**, trạng thái rồi **Lưu thay đổi**. Upload xong chưa tự lưu/xuất bản. Nên chỉ có một Video mới; website ưu tiên NEW VIDEO, FEATURED, rồi mục Published đầu tiên.
 
-Video mới tự lặp theo hai mốc đã lưu. Thay link YouTube không tự thay file nền; cập nhật cả hai nếu đổi tác phẩm. **Bỏ video nền** xóa liên kết và hai mốc khỏi nội dung sau khi lưu, không xóa file trong kho. Chưa có màn hình dọn upload thừa. Upload chưa lưu hoặc nội dung nháp được giữ riêng tư; chỉ quản trị viên có quyền xem trước. Link xem đã cấp có thời hạn, nên khi chuyển về nháp, yêu cầu công khai mới bị chặn ngay nhưng link đã cấp có thể còn dùng tối đa 60 giây.
+Đổi YouTube không thay file nền. **Bỏ video nền** xóa liên kết khỏi nội dung khi lưu, không xóa file kho. Bản ghi cũ cũng phát toàn bộ clip trên FE mới; hãy thay clip dài trước rollout. Khi lưu bằng Admin mới, mốc cắt cũ được xóa về null.
 
-Clip thiếu/lỗi, thiết bị giảm chuyển động hoặc chặn autoplay dùng ảnh bìa và vẫn có Play. Nền dừng khi rời section, ẩn tab hoặc mở popup. Video cũ chưa có mốc dùng 15 giây đầu. Website không tải/rip video từ YouTube; hãy upload file gốc bạn quản lý.
+Draft/unreferenced uploads chỉ admin xem; unpublish chặn yêu cầu cấp link mới. File đã tải hoặc link được cấp chịu TTL Storage/CDN, không thể thu hồi tức thì. Reduced motion/lỗi media/chặn autoplay dùng poster, Play vẫn mở video đầy đủ. Nền pause khi rời section, ẩn tab hoặc mở popup. Không tải/rip video từ YouTube. [Chi tiết đợt sửa](docs/PERFORMANCE_2026-11-18.md).
 
 **Ảnh trên landing:** NEWS hiển thị ảnh đã tải lên; ảnh bìa và poster giữ tỷ lệ, có thể có khoảng trống quanh ảnh dọc. Bài không ảnh vẫn hiển thị chữ. Các hướng dẫn link/preview này thuộc bản sửa 07/11, chỉ có trên Production sau khi release cả backend và giao diện mới.
 
