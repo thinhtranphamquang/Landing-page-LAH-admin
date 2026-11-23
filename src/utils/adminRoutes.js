@@ -5,6 +5,7 @@ const pageByRoute = {
   "/admin/news": "news",
   "/admin/video": "video",
   "/admin/store": "store",
+  "/admin/orders": "orders",
   "/admin/tour": "tour",
   "/admin/gallery": "gallery",
   "/admin/profile": "profile",

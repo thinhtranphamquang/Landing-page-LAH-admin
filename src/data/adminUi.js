@@ -48,6 +48,11 @@ export const pages = {
     icon: "user",
     description: "Giới thiệu nghệ sĩ, tiểu sử và thông tin liên hệ.",
   },
+  orders: {
+    title: "Đơn hàng",
+    icon: "bag",
+    description: "Đơn VietQR, đối soát thanh toán và email giao sản phẩm số.",
+  },
   store: {
     title: "Sản phẩm",
     singular: "sản phẩm",
@@ -76,7 +81,7 @@ export const navigation = [
     label: "Nội dung website",
     items: ["home", "news", "music", "video", "tour", "gallery", "profile"],
   },
-  { label: "Cửa hàng", items: ["store"] },
+  { label: "Cửa hàng", items: ["store", "orders"] },
   { label: "Quản trị", items: ["newsletter", "settings"] },
 ];
 export const pageHref = (key) =>
