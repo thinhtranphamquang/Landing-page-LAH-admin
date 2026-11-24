@@ -13,6 +13,7 @@ const STATUS_LABELS = {
 };
 const MATCH_LABELS = {
   MATCHED: "Khớp đơn",
+  SAME_PAYMENT: "Trùng giao dịch đã khớp",
   AMOUNT_MISMATCH: "Sai số tiền",
   LATE: "Trả sau hạn",
   ALREADY_PAID: "Trả lặp",
