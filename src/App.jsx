@@ -26,6 +26,7 @@ import {
   SettingsPage,
   Toast,
 } from "./components/AdminUI";
+import { OrdersPage } from "./components/OrdersPage";
 
 function getRoute() {
   if (typeof window === "undefined") return "/admin/login";
@@ -289,6 +290,8 @@ export default function App() {
         showToast={setToast}
         onDirtyChange={onDirtyChange}
       />
+    ) : activePage === "orders" ? (
+      <OrdersPage showToast={setToast} />
     ) : activePage === "profile" ? (
       <ProfilePage showToast={setToast} onDirtyChange={onDirtyChange} />
     ) : (

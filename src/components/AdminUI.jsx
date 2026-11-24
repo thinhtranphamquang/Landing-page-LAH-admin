@@ -11,6 +11,7 @@ import {
 import { getAdminEndpoint } from "../services/adminEndpoints";
 import { uploadImage, loadPrivateImage } from "../services/mediaApi";
 import { VideoBackgroundField } from "./VideoBackgroundField";
+import { StoreDigitalAssetField } from "./StoreDigitalAssetField";
 import {
   createAdminItem,
   updateAdminItem,
@@ -934,6 +935,8 @@ function Editor({ pageKey, item, onSaved, onClose, onDirtyChange }) {
                 </section>
               ))}
             </fieldset>
+            {pageKey === "store" && item?.id && (item.deliveryType || item.type) === "DIGITAL" && <StoreDigitalAssetField productId={item.id} busy={busy}
+              onBusyChange={active => { inFlight.current = active; setBusy(active); }} />}
             {pageKey === "video" && <VideoBackgroundField draft={draft} errors={errors} busy={busy}
               onBusyChange={active => { inFlight.current = active; setBusy(active); setUploading(active ? "video" : false); }}
               onChange={patch => {

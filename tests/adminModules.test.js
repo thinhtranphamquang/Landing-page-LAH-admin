@@ -48,3 +48,10 @@ test("newsletter uses the server; unmapped modules stay local", () => {
   assert.equal(getAdminEndpoint("newsletter"), "/admin/newsletter");
   assert.equal(getAdminEndpoint("news"), "/admin/news");
 });
+
+test("orders page is routed and listed under the store group", async () => {
+  const { navigation, pages } = await import("../src/data/adminUi.js");
+  assert.equal(getPageFromRoute("/admin/orders"), "orders");
+  assert.ok(navigation.find((group) => group.items.includes("store")).items.includes("orders"));
+  assert.equal(pages.orders.title, "Đơn hàng");
+});

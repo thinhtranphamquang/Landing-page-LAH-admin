@@ -2343,3 +2343,19 @@ select[aria-invalid="true"] {
 .video-upload-actions input[type="file"] { position: absolute; width: 1px; height: 1px; padding: 0; clip-path: inset(50%); overflow: hidden; }
 .video-background-editor progress { width: 100%; accent-color: #2F4F38; }
 .video-background-editor .field-error { color: #a12d2d; }
+
+/* Orders (VietQR) */
+.link-button { background: none; border: 0; padding: 0; color: var(--forest); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.link-button:focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; }
+.order-detail { margin-top: 24px; display: grid; gap: 16px; }
+.order-detail h3 { margin: 8px 0 0; font-size: 1rem; }
+.order-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 0; }
+.order-facts div { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }
+.order-facts dt { color: var(--muted); font-size: .8rem; }
+.order-facts dd { margin: 4px 0 0; font-weight: 700; overflow-wrap: anywhere; }
+.order-lines { list-style: none; margin: 0; padding: 0; }
+.order-lines li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.order-lines li strong { white-space: nowrap; }
+.order-resolve { border-top: 1px solid var(--line); padding-top: 16px; }
+.order-resolve select, .order-resolve textarea { width: 100%; }
+@media (max-width: 640px) { .order-lines li { flex-direction: column; gap: 4px; } }
