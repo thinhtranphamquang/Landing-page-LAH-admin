@@ -17,6 +17,7 @@ const MATCH_LABELS = {
   AMOUNT_MISMATCH: "Sai số tiền",
   LATE: "Trả sau hạn",
   ALREADY_PAID: "Trả lặp",
+  ORDER_CLOSED: "Đơn đã đóng",
   UNKNOWN_ORDER: "Không rõ đơn",
   WRONG_ACCOUNT: "Sai tài khoản",
   DEBIT_IGNORED: "Ghi nợ",
