@@ -12,7 +12,7 @@ export function validateVideoFile(file) {
   const isVideo = type ? type.startsWith("video/") : /\.(mp4|mov|webm|m4v)$/i.test(String(file?.name || ""));
   if (!file || !isVideo) throw new Error("Chọn file video (MP4, MOV hoặc WebM).");
   if (!file.size) throw new Error("File video trống. Hãy chọn file khác.");
-  if (file.size > MAX_SOURCE_BYTES) throw new Error("Video gốc tối đa 500 MB.");
+  if (file.size > MAX_SOURCE_BYTES) throw new Error("Video gốc tối đa 500 MB. Hãy chọn file nhỏ hơn.");
 }
 export function validateTeaserDuration(seconds) {
   if (!Number.isFinite(seconds) || seconds < MIN_TEASER_SECONDS || seconds > MAX_TEASER_SECONDS) throw new Error("Video teaser cần dài 10–20 giây. Hãy cắt lại rồi thử lại.");

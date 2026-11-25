@@ -8,7 +8,7 @@ test('video upload accepts MP4, MOV and WebM sources and rejects invalid ones', 
   for (const file of [{name:'a.mov',type:'video/quicktime',size:1},{name:'x.mp4',type:'video/mp4',size:10},{name:'x.webm',type:'video/webm',size:10},{name:'x.MOV',type:'',size:10},{name:'x.mov',type:'video/mp4',size:10},{name:'x.mp4',type:'video/mp4',size:MAX_SOURCE_BYTES}]) assert.doesNotThrow(()=>validateVideoFile(file));
   for (const file of [{name:'x.mp4',type:'text/html',size:10},{name:'x.png',type:'image/png',size:10},{name:'x.txt',type:'',size:10},{name:'x.mp4',type:'video/mp4',size:0},{name:'x.mp4',type:'video/mp4',size:MAX_SOURCE_BYTES+1}]) assert.throws(()=>validateVideoFile(file));
   assert.throws(()=>validateVideoFile({name:'x.png',type:'image/png',size:1}),/Chọn file video \(MP4, MOV hoặc WebM\)\./);
-  assert.throws(()=>validateVideoFile({name:'x.mp4',type:'video/mp4',size:MAX_SOURCE_BYTES+1}),/Video gốc tối đa 500 MB\./);
+  assert.throws(()=>validateVideoFile({name:'x.mp4',type:'video/mp4',size:MAX_SOURCE_BYTES+1}),/Video gốc tối đa 500 MB\. Hãy chọn file nhỏ hơn\./);
   assert.equal(MAX_SOURCE_BYTES,500*1024*1024);
   assert.equal(MAX_TEASER_BYTES,15*1024*1024);
   assert.equal(MIN_TEASER_SECONDS,10);
