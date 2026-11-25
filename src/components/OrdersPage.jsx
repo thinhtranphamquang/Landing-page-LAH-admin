@@ -38,7 +38,7 @@ function OrderDetail({ orderId, onChanged, showToast }) {
       <div className="collection-heading">
         <div>
           <h2 id="order-detail-title">Đơn {order.orderCode}</h2>
-          <p>{order.customerName} · {order.customerEmail} · {paymentMethodLabel(order.paymentMethod)}</p>
+          <p>{order.customerName} · {order.customerEmail}{order.customerPhone ? ` · ${order.customerPhone}` : ""} · {paymentMethodLabel(order.paymentMethod)}</p>
         </div>
         <OrderStatus status={order.status} />
       </div>
@@ -136,7 +136,7 @@ export function OrdersPage({ showToast }) {
               <tbody>{state.items.map((o) => (
                 <tr key={o.id} aria-selected={selected === o.id}>
                   <td><button type="button" className="link-button" onClick={() => setSelected(o.id)}>{o.orderCode}</button></td>
-                  <td>{o.customerName}<br /><small>{o.customerEmail}</small></td>
+                  <td>{o.customerName}<br /><small>{o.customerEmail}</small>{o.customerPhone && <><br /><small>{o.customerPhone}</small></>}</td>
                   <td>{formatVnd(o.total)}</td>
                   <td><OrderStatus status={o.status} /><br /><small>{paymentMethodLabel(o.paymentMethod)}</small></td>
                   <td>{when(o.createdAt)}</td>
