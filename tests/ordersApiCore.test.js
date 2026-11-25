@@ -65,3 +65,10 @@ test("status labels are Vietnamese and amounts are whole VND", () => {
   assert.equal(orderStatusLabel("UNKNOWN"), "UNKNOWN");
   assert.equal(formatVnd(1234567), "1.234.567 ₫");
 });
+
+test("sepay: payment method labels", async () => {
+  const { paymentMethodLabel } = await import("../src/services/ordersApiCore.js");
+  assert.equal(paymentMethodLabel("SEPAY"), "SePay");
+  assert.equal(paymentMethodLabel("VIETQR"), "VietQR");
+  assert.equal(paymentMethodLabel(undefined), "VietQR");
+});

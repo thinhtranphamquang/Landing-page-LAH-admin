@@ -23,6 +23,7 @@ const MATCH_LABELS = {
   DEBIT_IGNORED: "Ghi nợ",
 };
 export const orderStatuses = Object.keys(STATUS_LABELS);
+export const paymentMethodLabel = (method) => (method === "SEPAY" ? "SePay" : "VietQR");
 export const orderStatusLabel = (status) => STATUS_LABELS[status] || status;
 export const matchLabel = (value) => MATCH_LABELS[value] || value;
 export const formatVnd = (amount) => `${Math.round(Number(amount) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".")} ₫`;

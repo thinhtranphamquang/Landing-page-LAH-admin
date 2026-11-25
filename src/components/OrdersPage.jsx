@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Icon, PageHeader } from "./AdminUI";
-import { formatVnd, matchLabel, orderStatuses, orderStatusLabel } from "../services/ordersApiCore.js";
+import { formatVnd, matchLabel, orderStatuses, orderStatusLabel, paymentMethodLabel } from "../services/ordersApiCore.js";
 import { ordersApi } from "../services/ordersApi.js";
 
 const tone = (status) => (["PAID", "FULFILLED"].includes(status) ? "green" : ["NEEDS_REVIEW", "PAYMENT_INIT_FAILED"].includes(status) ? "amber" : "neutral");
@@ -38,7 +38,7 @@ function OrderDetail({ orderId, onChanged, showToast }) {
       <div className="collection-heading">
         <div>
           <h2 id="order-detail-title">Đơn {order.orderCode}</h2>
-          <p>{order.customerName} · {order.customerEmail}</p>
+          <p>{order.customerName} · {order.customerEmail} · {paymentMethodLabel(order.paymentMethod)}</p>
         </div>
         <OrderStatus status={order.status} />
       </div>
@@ -54,7 +54,7 @@ function OrderDetail({ orderId, onChanged, showToast }) {
       <h3>Sản phẩm</h3>
       <ul className="order-lines">{items.map((item) => <li key={item.productId}><span>{item.title} × {item.quantity}</span><strong>{formatVnd(item.lineTotal)}</strong></li>)}</ul>
       <h3>Giao dịch VietQR</h3>
-      {transactions.length ? <ul className="order-lines">{transactions.map((t) => <li key={t.id}><span>{matchLabel(t.matchResult)} · {t.referenceNumber} · {when(t.transactionTime || t.receivedAt)}{t.source === "RECONCILE" ? " · đối soát" : ""}</span><strong>{formatVnd(t.amount)}</strong></li>)}</ul> : <p className="muted">Chưa nhận giao dịch nào.</p>}
+      {transactions.length ? <ul className="order-lines">{transactions.map((t) => <li key={t.id}><span>{paymentMethodLabel(t.provider)} · {matchLabel(t.matchResult)} · {t.referenceNumber} · {when(t.transactionTime || t.receivedAt)}{t.source === "RECONCILE" ? " · đối soát" : ""}</span><strong>{formatVnd(t.amount)}</strong></li>)}</ul> : <p className="muted">Chưa nhận giao dịch nào.</p>}
       <h3>Email giao hàng</h3>
       {emails.length ? <ul className="order-lines">{emails.map((e) => <li key={e.id}><span>{e.status === "Sent" ? "Đã gửi" : e.status === "Pending" ? "Đang chờ gửi" : e.status === "Failed" ? "Gửi lỗi" : "Đã huỷ"}{e.errorCode ? ` · ${e.errorCode}` : ""} · {e.attempts} lần thử</span><span>{when(e.sentAt || e.createdAt)}</span></li>)}</ul> : <p className="muted">Chưa có email.</p>}
       <div className="video-upload-actions">
@@ -138,7 +138,7 @@ export function OrdersPage({ showToast }) {
                   <td><button type="button" className="link-button" onClick={() => setSelected(o.id)}>{o.orderCode}</button></td>
                   <td>{o.customerName}<br /><small>{o.customerEmail}</small></td>
                   <td>{formatVnd(o.total)}</td>
-                  <td><OrderStatus status={o.status} /></td>
+                  <td><OrderStatus status={o.status} /><br /><small>{paymentMethodLabel(o.paymentMethod)}</small></td>
                   <td>{when(o.createdAt)}</td>
                 </tr>))}
               </tbody>
@@ -158,7 +158,7 @@ export function OrdersPage({ showToast }) {
         {!unmatched && <p role="status">Đang tải giao dịch…</p>}
         {unmatched && !unmatched.ok && <div role="alert" className="notice is-error"><p>{unmatched.message}</p></div>}
         {unmatched?.ok && (unmatched.items.length ? (
-          <ul className="order-lines">{unmatched.items.map((t) => <li key={t.id}><span>{matchLabel(t.matchResult)} · {t.referenceNumber} · “{t.content}” · {when(t.transactionTime || t.receivedAt)}</span><strong>{formatVnd(t.amount)}</strong></li>)}</ul>
+          <ul className="order-lines">{unmatched.items.map((t) => <li key={t.id}><span>{paymentMethodLabel(t.provider)} · {matchLabel(t.matchResult)} · {t.referenceNumber} · “{t.content}” · {when(t.transactionTime || t.receivedAt)}</span><strong>{formatVnd(t.amount)}</strong></li>)}</ul>
         ) : <p className="muted">Không có giao dịch nào cần xử lý.</p>)}
       </section>
     </>
