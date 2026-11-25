@@ -12,6 +12,7 @@ import { getAdminEndpoint } from "../services/adminEndpoints";
 import { uploadImage, loadPrivateImage } from "../services/mediaApi";
 import { VideoBackgroundField } from "./VideoBackgroundField";
 import { StoreDigitalAssetField } from "./StoreDigitalAssetField";
+import { ordersApi } from "../services/ordersApi.js";
 import {
   createAdminItem,
   updateAdminItem,
@@ -736,7 +737,7 @@ function Field({ field, pageKey, value, onChange, error, onUpload, prefix = "con
     </div>
   );
 }
-function Editor({ pageKey, item, onSaved, onClose, onDirtyChange }) {
+function Editor({ pageKey, item, followUp, onSaved, onClose, onDirtyChange }) {
   const config = moduleConfigs[pageKey];
   const initial = useMemo(
     () =>
@@ -751,14 +752,16 @@ function Editor({ pageKey, item, onSaved, onClose, onDirtyChange }) {
   );
   const [draft, setDraft] = useState(initial);
   const [errors, setErrors] = useState({});
-  const [error, setError] = useState("");
+  const [error, setError] = useState(followUp?.message || "");
   const [busy, setBusy] = useState(false);
+  // New store product: the PDF is uploaded right away and linked once the product exists.
+  const [pendingPdf, setPendingPdf] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [discard, setDiscard] = useState(false);
   const inFlight = useRef(false);
   const summary = useRef(null);
   const local = !getAdminEndpoint(pageKey);
-  const dirty = JSON.stringify(initial) !== JSON.stringify(draft);
+  const dirty = JSON.stringify(initial) !== JSON.stringify(draft) || !!pendingPdf;
   useEffect(() => {
     onDirtyChange(dirty || busy);
     return () => onDirtyChange(false);
@@ -790,6 +793,16 @@ function Editor({ pageKey, item, onSaved, onClose, onDirtyChange }) {
         setTimeout(() => summary.current?.focus(), 0);
         return;
       }
+      if (pageKey === "store" && !item && pendingPdf) {
+        const linked = await ordersApi.saveProductFile(result.item.id, { fileName: pendingPdf.fileName, youtubeUrl: null });
+        if (!linked.ok) {
+          onSaved(result.item, result.source, {
+            pendingFileName: pendingPdf.fileName,
+            message: `Đã lưu sản phẩm nhưng chưa gắn được file PDF (${linked.message}). Bấm "Gắn file PDF đã tải" bên dưới để thử lại.`,
+          });
+          return;
+        }
+      }
       onSaved(result.item, result.source);
     } catch {
       setError(
@@ -816,19 +829,13 @@ function Editor({ pageKey, item, onSaved, onClose, onDirtyChange }) {
           {
             title: "Thông tin cơ bản",
             note: "Giúp khách hàng nhận biết sản phẩm.",
-            keys: ["title", "category", "type", "deliveryType", "price", "status"],
+            keys: ["title", "category", "type", "price", "status"],
           },
           {
             title: "Hình ảnh & nội dung",
             note: "Những thông tin hiển thị trên trang sản phẩm.",
             keys: ["imageUrl", "description"],
           },
-          {
-            title: "Thông tin giao / nhận",
-            note: "Giúp khách hàng biết khi nào và cách nhận sản phẩm.",
-            keys: ["shipsOn", "availabilityNote"],
-          },
-          { title: "Tùy chọn thêm", keys: ["href"] },
         ]
       : [
           {
@@ -905,7 +912,7 @@ function Editor({ pageKey, item, onSaved, onClose, onDirtyChange }) {
                           pageKey={pageKey}
                           value={draft[key]}
                           error={errors[key]}
-                          onUpload={["news", "music", "video"].includes(pageKey) ? upload : undefined}
+                          onUpload={["news", "music", "video", "store"].includes(pageKey) ? upload : undefined}
                           onChange={(name, value) => {
                             setDraft((d) => ({ ...d, [name]: value }));
                             setErrors((current) => {
@@ -935,7 +942,8 @@ function Editor({ pageKey, item, onSaved, onClose, onDirtyChange }) {
                 </section>
               ))}
             </fieldset>
-            {pageKey === "store" && item?.id && (item.deliveryType || item.type) === "DIGITAL" && <StoreDigitalAssetField productId={item.id} busy={busy}
+            {pageKey === "store" && item?.deliveryType !== "PHYSICAL" && <StoreDigitalAssetField productId={item?.id} busy={busy}
+              pendingFile={pendingPdf} onPendingChange={setPendingPdf} pendingFileName={followUp?.pendingFileName}
               onBusyChange={active => { inFlight.current = active; setBusy(active); }} />}
             {pageKey === "video" && <VideoBackgroundField draft={draft} errors={errors} busy={busy}
               onBusyChange={active => { inFlight.current = active; setBusy(active); setUploading(active ? "video" : false); }}
@@ -1019,8 +1027,14 @@ export function CollectionPage({
   const [deleting, setDeleting] = useState(null);
   const [busy, setBusy] = useState(false);
   const [deleteError, setDeleteError] = useState("");
+  const [pdfIds, setPdfIds] = useState(null);
   const inFlight = useRef(false);
   const local = !getAdminEndpoint(pageKey);
+  const refreshPdfIds = () => {
+    if (pageKey !== "store" || local) return;
+    ordersApi.listProductFiles().then((result) => setPdfIds(result.ok ? result.productIds : null));
+  };
+  useEffect(refreshPdfIds, [pageKey, local]);
   const source = loadState?.source || "loading";
   const ready = local || source === "api";
   const filtered = useMemo(
@@ -1035,13 +1049,15 @@ export function CollectionPage({
     if (local) localStorage.setItem(config.storageKey, JSON.stringify(next));
     setItems(next);
   };
-  const saved = (item, resultSource) => {
+  const saved = (item, resultSource, followUp) => {
     saveItems(
       editor.item
         ? items.map((row) => (row.id === item.id ? item : row))
         : [item, ...items],
     );
-    setEditor(null);
+    // A new product whose PDF could not be linked reopens in edit mode to retry.
+    setEditor(followUp ? { item, followUp } : null);
+    refreshPdfIds();
     showToast(
       resultSource === "api"
         ? "Đã lưu thay đổi lên hệ thống."
@@ -1105,6 +1121,9 @@ export function CollectionPage({
           <div>
             <strong>{value || "Chưa đặt tên"}</strong>
             {pageKey === "store" && <small>{item.type}</small>}
+            {pageKey === "store" && pdfIds && !pdfIds.has(item.id) && item.deliveryType !== "PHYSICAL" && (
+              <span className="badge amber" title="Khách trả tiền xong sẽ không nhận được file tự động">Thiếu PDF</span>
+            )}
           </div>
         </div>
       );
@@ -1366,10 +1385,12 @@ export function CollectionPage({
       </div>
       {editor && (
         <Editor
+          key={editor.item?.id || "new"}
           pageKey={pageKey}
           item={editor.item}
+          followUp={editor.followUp}
           onSaved={saved}
-          onClose={() => setEditor(null)}
+          onClose={() => { setEditor(null); refreshPdfIds(); }}
           onDirtyChange={onDirtyChange}
         />
       )}
