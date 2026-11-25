@@ -35,10 +35,15 @@ test("product form reports missing, invalid price and invalid links before write
     "imageUrl",
     "status",
     "description",
-    "shipsOn",
-    "availabilityNote",
   ])
     assert.ok(errors[key]);
+});
+test("digital-only store form hides delivery, shipping notes and custom link", () => {
+  const keys = moduleConfigs.store.fields.map((field) => field.key);
+  for (const hidden of ["deliveryType", "shipsOn", "availabilityNote", "href"]) assert.ok(!keys.includes(hidden), hidden);
+  assert.deepEqual(validateDraft(moduleConfigs.store.fields, {
+    title: "Bản nhạc", category: "MUSIC", type: "Sheet PDF", price: "2000", status: "Live", imageUrl: "/api/media/x.png", description: "Một",
+  }, "store"), {});
 });
 test("valid zero-price product keeps contract values and paragraphs", () => {
   const draft = {

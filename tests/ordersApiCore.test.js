@@ -72,3 +72,13 @@ test("sepay: payment method labels", async () => {
   assert.equal(paymentMethodLabel("VIETQR"), "VietQR");
   assert.equal(paymentMethodLabel(undefined), "VietQR");
 });
+test("listProductFiles returns the ids of products that have a delivery PDF", async () => {
+  const calls = [];
+  const api = createOrdersApi({ get: async (endpoint) => { calls.push(endpoint); return { data: { items: [{ productId: "a", fileName: "x.pdf" }, { productId: "b", fileName: null }] } }; } });
+  const result = await api.listProductFiles();
+  assert.equal(result.ok, true);
+  assert.deepEqual([...result.productIds], ["a"]);
+  assert.deepEqual(calls, ["/admin/store-files/products"]);
+  const failed = await createOrdersApi({ get: async () => ({ data: { wrong: [] } }) }).listProductFiles();
+  assert.equal(failed.ok, false);
+});

@@ -43,12 +43,16 @@ export function createOrdersApi(apiClient) {
     listOrders: ({ status = "", q = "", page = 1 } = {}) =>
       run("Chưa tải được danh sách đơn hàng. Thử lại.", () => apiClient.get("/admin/orders", { params: { status, q, page } }), list),
     getOrder: (orderId) => run("Chưa tải được chi tiết đơn.", () => apiClient.get(`/admin/orders/${id(orderId)}`)),
-    reconcile: (orderId) => run("Chưa kiểm tra được với VietQR. Thử lại sau.", () => apiClient.post(`/admin/orders/${id(orderId)}/reconcile`, {})),
+    reconcile: (orderId) => run("Chưa kiểm tra được với cổng thanh toán. Thử lại sau.", () => apiClient.post(`/admin/orders/${id(orderId)}/reconcile`, {})),
     resendEmail: (orderId) => run("Chưa gửi lại được email.", () => apiClient.post(`/admin/orders/${id(orderId)}/resend-email`, {})),
     resolve: (orderId, to, note) => run("Chưa cập nhật được đơn.", () => apiClient.post(`/admin/orders/${id(orderId)}/resolve`, { to, note })),
     listUnmatched: () => run("Chưa tải được giao dịch chưa khớp.", () => apiClient.get("/admin/orders/transactions"), (data) => {
       if (!Array.isArray(data?.items)) throw new Error("Invalid response");
       return { items: data.items };
+    }),
+    listProductFiles: () => run("Chưa tải được danh sách file PDF.", () => apiClient.get("/admin/store-files/products"), (data) => {
+      if (!Array.isArray(data?.items)) throw new Error("Invalid response");
+      return { productIds: new Set(data.items.filter((item) => item.fileName).map((item) => item.productId)) };
     }),
     getProductFile: (productId) => run("Chưa tải được file sản phẩm.", () => apiClient.get(`/admin/store-files/products/${id(productId)}`)),
     saveProductFile: (productId, asset) => run("Chưa lưu được file sản phẩm.", () => apiClient.put(`/admin/store-files/products/${id(productId)}`, asset)),

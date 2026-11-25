@@ -19,6 +19,9 @@ export function toBackendDate(value) {
 
 function toSlug(value) {
   return String(value || "product")
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/đ/gi, "d")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
@@ -65,12 +68,13 @@ export function transformAdminStoreToBackend(item) {
     category_id: String(item.category || "MUSIC").toLowerCase(),
     title: item.title,
     type: item.type,
-    delivery_type: item.deliveryType,
+    // Store is digital-only: these are no longer edited in the form, existing values are kept.
+    delivery_type: item.deliveryType || "DIGITAL",
     price: Number(item.price),
     status: normalizeBackendStatus(item.status),
-    ships_on: item.shipsOn ?? item.ships_on ?? "",
+    ships_on: item.shipsOn || item.ships_on || "Instant delivery",
     image_url: item.imageUrl ?? "",
-    availability_note: item.availabilityNote ?? "",
+    availability_note: item.availabilityNote || "PDF sent by email after payment.",
     description: Array.isArray(item.description)
       ? item.description
       : String(item.description ?? "").split(/\r?\n/).map((line) => line.trim()).filter(Boolean),

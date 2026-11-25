@@ -35,3 +35,11 @@ test("failed writes never report local success", async () => {
     assert.equal(result.source,"error");assert.equal(result.item,undefined);
   }
 });
+test("new digital product gets delivery defaults and an accent-free product page link", () => {
+  const payload = transformAdminStoreToBackend({title:"Ai Ngoài Anh",type:"Sheet đàn",category:"MUSIC",price:"2000",status:"Live",imageUrl:"/api/media/a.png",description:"Một"});
+  assert.equal(payload.product_id, "ai-ngoai-anh-sheet-dan");
+  assert.equal(payload.delivery_type, "DIGITAL");
+  assert.equal(payload.ships_on, "Instant delivery");
+  assert.equal(payload.availability_note, "PDF sent by email after payment.");
+  assert.equal(payload.href, "/store/product/ai-ngoai-anh-sheet-dan");
+});
