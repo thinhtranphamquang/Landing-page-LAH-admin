@@ -1,5 +1,18 @@
 import apiClient from "../utils/apiClient";
-import { validateVideoFile } from "../utils/videoLoop.js";
+import { validateTeaserDuration, validateVideoFile } from "../utils/videoLoop.js";
+import { optimizeTeaser } from "./videoOptimizer.js";
+
+const NOT_OPTIMIZED_MESSAGE = "Video chưa đạt chuẩn tối ưu. Hãy thử lại; nếu vẫn lỗi, xuất lại sang MP4 (H.264).";
+
+// The backend answers 400/422 when the uploaded teaser misses the size/duration/faststart rules.
+async function postVideoMedia(url, body, signal) {
+  try {
+    return await apiClient.post(url, body, { signal });
+  } catch (error) {
+    if ([400, 422].includes(error.response?.status)) throw new Error(NOT_OPTIMIZED_MESSAGE, { cause: error });
+    throw error;
+  }
+}
 
 export async function readVideoDuration(file, signal) {
   validateVideoFile(file);
@@ -16,8 +29,7 @@ export async function readVideoDuration(file, signal) {
       const abort = () => finish(new DOMException("Cancelled", "AbortError"));
       const timer = setTimeout(() => finish(new Error("Không đọc được thời lượng. Thử xuất video MP4 (H.264).")), 15000);
       video.preload = "metadata";
-      video.onloadedmetadata = () => Number.isFinite(video.duration) && video.duration >= 1 && video.duration <= 1800
-        ? finish(null, video.duration) : finish(new Error("Video cần dài từ 1 giây đến 30 phút."));
+      video.onloadedmetadata = () => finish(null, video.duration);
       video.onerror = () => finish(new Error("Trình duyệt không đọc được video. Hãy dùng MP4 (H.264) hoặc WebM."));
       signal?.addEventListener("abort", abort, { once: true });
       if (signal?.aborted) abort(); else video.src = url;
@@ -26,10 +38,17 @@ export async function readVideoDuration(file, signal) {
 }
 
 export async function uploadVideo(file, { signal, onProgress, onPhase } = {}) {
-  const duration = await readVideoDuration(file, signal);
-  const { data: ticket } = await apiClient.post("/admin/video-media/uploads", { size: file.size, contentType: file.type, duration }, { signal });
+  validateVideoFile(file);
+  validateTeaserDuration(await readVideoDuration(file, signal));
+  onPhase?.("Đang tối ưu video…");
+  onProgress?.(0);
+  const optimized = await optimizeTeaser(file, { signal, onProgress });
+  const duration = await readVideoDuration(optimized, signal);
+  validateTeaserDuration(duration);
+  const { data: ticket } = await postVideoMedia("/admin/video-media/uploads", { size: optimized.size, contentType: "video/mp4", duration }, signal);
   const { Upload } = await import("tus-js-client");
   onPhase?.("Đang tải video…");
+  onProgress?.(0);
   await new Promise((resolve, reject) => {
     let settled = false;
     const finish = error => {
@@ -37,7 +56,7 @@ export async function uploadVideo(file, { signal, onProgress, onPhase } = {}) {
       settled = true; signal?.removeEventListener("abort", abort);
       error ? reject(error) : resolve();
     };
-    const upload = new Upload(file, {
+    const upload = new Upload(optimized, {
       endpoint: ticket.endpoint,
       headers: { "x-signature": ticket.token },
       metadata: { bucketName: ticket.bucket, objectName: ticket.name, contentType: ticket.contentType, cacheControl: "0" },
@@ -55,7 +74,7 @@ export async function uploadVideo(file, { signal, onProgress, onPhase } = {}) {
     if (signal?.aborted) abort(); else upload.start();
   });
   onPhase?.("Đang kiểm tra video đã tải…");
-  const { data } = await apiClient.post(`/admin/video-media/uploads/${ticket.name}/complete`, {}, { signal });
+  const { data } = await postVideoMedia(`/admin/video-media/uploads/${ticket.name}/complete`, {}, signal);
   return data;
 }
 

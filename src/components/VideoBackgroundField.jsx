@@ -46,11 +46,11 @@ export function VideoBackgroundField({ draft, errors, busy, onBusyChange, onChan
   };
   return <section className="form-section video-background-editor" aria-labelledby="video-background-heading">
     <h3 id="video-background-heading">Video nền</h3>
-    <p>Hãy cắt sẵn đoạn muốn lặp bằng công cụ riêng trước khi tải lên. Website phát lặp toàn bộ file; trang quản trị không cắt video. Nên dùng clip 5–15 giây, 720p, dung lượng khoảng 2–5 MB. Giới hạn tải lên: MP4/WebM, 50 MB, 30 phút.</p>
+    <p>Hãy cắt sẵn đoạn muốn lặp (10–20 giây) bằng công cụ riêng trước khi tải lên. Website phát lặp toàn bộ file; trang quản trị không cắt video. Khi tải lên, trang quản trị tự tối ưu video (MP4, tối đa 1080p, bỏ tiếng) ngay trên trình duyệt; hãy giữ tab mở đến khi xong. Nhận file MP4, MOV hoặc WebM, tối đa 500 MB.</p>
     <div className="video-upload-actions">
       <label className="button secondary" aria-disabled={busy}>
         {draft.teaserUrl ? "Thay video nền" : "Tải video nền"}
-        <input aria-label="Tải video nền" type="file" accept="video/mp4,video/webm,.mp4,.webm" disabled={busy}
+        <input aria-label="Tải video nền" type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" disabled={busy}
           onChange={e => { const file = e.target.files?.[0]; e.target.value = ""; void upload(file); }} />
       </label>
       {uploading && <button type="button" className="button secondary" onClick={() => controller.current?.abort()}>Hủy tải video</button>}

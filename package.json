@@ -12,6 +12,7 @@
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",
     "axios": "^1.16.1",
+    "mediabunny": "1.65.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "tus-js-client": "4.3.1",
