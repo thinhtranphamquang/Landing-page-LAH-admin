@@ -23,4 +23,4 @@ Repo này phụ trách console quản trị riêng. Public UI ở `Landing-page-
 - Code: `npm test`, `npm run build`; contract/auth/write thay đổi cần backend integration local và browser flow phù hợp. Video fixture không chứng minh Supabase Production upload.
 - Docs-only: kiểm tra link/path, diff, scripts và secret; không cần chạy lại app suites.
 - Hướng dẫn máy mới phân biệt DB local và Storage thật; không thử upload/email/CMS Production khi chỉ setup local. Không dùng PID lịch sử để dừng QA.
-- Cập nhật docs đã track với ngày/source/test/giới hạn. `docs/PROJECT_HANDOFF.md` và `docs/NEW_DEVICE_SETUP.md` có bản đồng nhất trong ba repo; cập nhật cùng đợt khi thông tin chung đổi. Không lưu credentials hoặc dữ liệu người dùng vào bàn giao.
+- Cập nhật docs đã track với ngày/source/test/giới hạn. `docs/PROJECT_HANDOFF.md` và `docs/NEW_DEVICE_SETUP.md` có bản đồng nhất trong ba repo; cập nhật cùng đợt khi thông tin chung đổi. Handoff là snapshot hiện trạng: sửa/ghi đè dòng liên quan, không thêm mục "Cập nhật ngày" lên đầu; chi tiết theo đợt vào `CHANGELOG.md`. Không lưu credentials hoặc dữ liệu người dùng vào bàn giao.
