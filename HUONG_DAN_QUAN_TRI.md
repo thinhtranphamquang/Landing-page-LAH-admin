@@ -1,6 +1,6 @@
 # Quản lý website LAH
 
-Hướng dẫn dành cho người quản lý nội dung. Cập nhật ngày 06/11/2026.
+Hướng dẫn dành cho người quản lý nội dung. Cập nhật ngày 27/11/2026.
 
 ## 1. Bắt đầu
 
@@ -19,22 +19,23 @@ Nút **Xem website** mở website công khai trong tab mới. Dùng **Cài đặ
 | Chưa tải được | Chọn **Thử lại**. Nếu vẫn lỗi, liên hệ người phụ trách. Không cần nhập lại dữ liệu đã lưu trước đó. |
 | Chỉ lưu bản nháp trên máy này | Nội dung chỉ nằm trong trình duyệt hiện tại, chưa xuất hiện trên website và chưa chia sẻ sang thiết bị khác. Xóa dữ liệu trình duyệt có thể làm mất bản nháp. |
 
-Sản phẩm, Bài viết, Âm nhạc, Video và Người đăng ký đã kết nối hệ thống. Trang chủ, Thư viện ảnh và Hồ sơ nghệ sĩ còn lưu bản nháp trên máy. Lịch diễn chưa có dịch vụ hoạt động.
+Sản phẩm, Đơn hàng, Bài viết, Âm nhạc, Video và Người đăng ký đã kết nối hệ thống. Trang chủ, Thư viện ảnh và Hồ sơ nghệ sĩ còn lưu bản nháp trên máy. Lịch diễn chưa có dịch vụ hoạt động.
 
 ## 3. Thêm sản phẩm
 
+Cửa hàng chỉ bán **sản phẩm số**: khách thanh toán bằng chuyển khoản QR, sau khi hệ thống xác nhận đã nhận tiền thì khách nhận email có link tải PDF.
+
 1. Chọn **Cửa hàng → Sản phẩm → Thêm sản phẩm**.
-2. Điền tên, danh mục, loại sản phẩm, hình thức giao hàng và giá VND (số nguyên). Chọn Digital cho PDF qua email hoặc Hàng vật lý cho giao trong Việt Nam. Các ô có dấu `*` là bắt buộc.
+2. Điền tên, danh mục, loại sản phẩm và giá VND (số nguyên). Các ô có dấu `*` là bắt buộc. Hình thức giao hàng và đường dẫn trang sản phẩm được tự điền.
 3. Chọn tình trạng **Đang bán**, **Đặt trước** hoặc **Hết hàng**. Hết hàng sẽ khóa nút thêm vào giỏ trên website.
-4. Dán đường dẫn ảnh, nhập mô tả. Mỗi dòng mô tả được lưu thành một đoạn. Kiểm tra hình ảnh xem trước.
-5. Điền thông tin giao / nhận và tình trạng để khách hiểu rõ sản phẩm.
-6. Có thể để trống Đường dẫn riêng để dùng trang sản phẩm mặc định.
-7. Chọn **Lưu thay đổi** và chờ thông báo **Đã lưu thay đổi lên hệ thống**.
-8. Chọn **Mở cửa hàng**, tải lại trang để kiểm tra nội dung vừa cập nhật.
+4. Bấm **Tải ảnh từ máy** hoặc dán đường dẫn ảnh, rồi nhập mô tả. Mỗi dòng mô tả được lưu thành một đoạn.
+5. Trong **File giao cho khách (sản phẩm số)**, chọn file PDF. File được gắn vào sản phẩm khi bấm **Lưu thay đổi**. Nếu bước gắn lỗi, biểu mẫu mở lại với nút **Gắn file PDF đã tải**. Link YouTube gửi kèm (không bắt buộc) thêm được sau khi lưu.
+6. Chọn **Lưu thay đổi** và chờ thông báo **Đã lưu thay đổi lên hệ thống**.
+7. Chọn **Mở cửa hàng**, tải lại trang để kiểm tra.
 
-Ảnh Sản phẩm hiện dùng đường dẫn có sẵn. Bài viết, Âm nhạc và Video đã có nút tải ảnh trực tiếp.
+Sản phẩm chưa có PDF hiện nhãn **Thiếu PDF** trong danh sách; khách mua sản phẩm đó sẽ không nhận được file tự động.
 
-Website hiển thị giá VND. Checkout hiện chỉ kiểm tra giỏ hàng; chưa nhận thanh toán, tạo đơn hoặc gửi PDF. Hàng vật lý chỉ giao trong Việt Nam và phí ship chưa được chốt.
+**Đơn hàng:** trang **Đơn hàng** liệt kê đơn mới nhất ở trên, gồm khách hàng (email, SĐT nếu có), phương thức thanh toán và trạng thái như **Chờ thanh toán**, **Đã thanh toán**, **Đã giao**, **Cần kiểm tra**. Đơn **Cần kiểm tra** cần đối chiếu sao kê ngân hàng rồi ghi kết quả. Có thể bấm kiểm tra lại thanh toán hoặc **Gửi lại email giao hàng**.
 
 ## 4. Tìm, sửa hoặc xóa
 
@@ -65,20 +66,20 @@ Khi làm xong trên máy dùng chung, chọn **Đăng xuất**. Không xóa dữ
 
 **Âm nhạc:** Nền tảng nghe là tên hiển thị, ví dụ Spotify hoặc Apple Music. Link Stream là địa chỉ bài/album thật trên nền tảng đó. Trường **YouTube / MV — nút View More** nhận link một video YouTube cụ thể; để trống thì không hiện View More. Link Shop là tùy chọn. Thay đổi nhãn nền tảng không tự đổi URL; các bản ghi cũ cần nhập riêng MV và link nghe đúng nếu muốn hai nút dẫn đến hai nơi khác nhau.
 
-**Video — clip nền cắt sẵn (bản sửa 18/11, chưa deploy):** Link YouTube dành cho nút **Play** mở bản đầy đủ có tiếng. Nền dùng file MP4/WebM riêng, tắt tiếng, lặp toàn bộ file.
+**Video — clip nền:** Link YouTube dành cho nút **Play** mở bản đầy đủ có tiếng. Nền dùng file MP4 riêng, tắt tiếng, lặp toàn bộ file.
 
-1. Dùng công cụ riêng cắt đúng đoạn muốn lặp **trước khi upload**. Nên xuất clip 5–15 giây, 720p, khoảng 2–5 MB để khách mới tải nhanh. Admin không cắt/nén video.
-2. Vào **Video → Thêm video/Sửa**, nhập tên và link YouTube. Trong **Video nền**, chọn **Tải video nền**. Giới hạn vẫn 50 MB, dài 1 giây–30 phút. Upload có tiến trình, retry và Hủy; hủy/lỗi giữ link cũ.
-3. Bấm **Phát lặp toàn bộ clip** để kiểm tra. Không còn ô Bắt đầu/Kết thúc hoặc mặc định 15 giây. Có thể dùng link MP4/WebM trực tiếp nếu nơi lưu cho phép.
+1. Dùng công cụ riêng cắt đúng đoạn muốn lặp **trước khi upload**, dài **10–20 giây**. Trang quản trị không cắt video.
+2. Dùng **Chrome hoặc Edge**. Vào **Video → Thêm video/Sửa**, nhập tên và link YouTube. Trong **Video nền**, chọn **Tải video nền** (nhận MP4, MOV hoặc WebM, tối đa 500 MB). Trang quản trị tự nén video ngay trên trình duyệt (MP4, tối đa 1080p, bỏ tiếng, ≤ 15 MB); giữ tab mở đến khi xong. Upload có tiến trình, **Thử lại** và **Hủy tải video**; hủy/lỗi giữ video cũ.
+3. Bấm **Phát lặp toàn bộ clip** để kiểm tra.
 4. Chọn nhãn **Video mới**, trạng thái rồi **Lưu thay đổi**. Upload xong chưa tự lưu/xuất bản. Nên chỉ có một Video mới; website ưu tiên NEW VIDEO, FEATURED, rồi mục Published đầu tiên.
 
-Đổi YouTube không thay file nền. **Bỏ video nền** xóa liên kết khỏi nội dung khi lưu, không xóa file kho. Bản ghi cũ cũng phát toàn bộ clip trên FE mới; hãy thay clip dài trước rollout. Khi lưu bằng Admin mới, mốc cắt cũ được xóa về null.
+Đổi YouTube không thay file nền. **Bỏ video nền** xóa liên kết khỏi nội dung khi lưu, không xóa file kho. Bản ghi cũ cũng phát toàn bộ clip.
 
-Draft/unreferenced uploads chỉ admin xem; unpublish chặn yêu cầu cấp link mới. File đã tải hoặc link được cấp chịu TTL Storage/CDN, không thể thu hồi tức thì. Reduced motion/lỗi media/chặn autoplay dùng poster, Play vẫn mở video đầy đủ. Nền pause khi rời section, ẩn tab hoặc mở popup. Không tải/rip video từ YouTube. [Chi tiết đợt sửa](docs/PERFORMANCE_2026-11-18.md).
+Video/ảnh nháp chỉ quản trị viên xem. Khi xuất bản, video và ảnh được đưa lên kho công khai có CDN để tải nhanh. Sau khi ẩn hoặc xóa, bản sao trên CDN có thể còn tới 7 ngày. Reduced motion/lỗi media/chặn autoplay dùng poster, Play vẫn mở video đầy đủ. Nền pause khi rời section, ẩn tab hoặc mở popup. Không tải/rip video từ YouTube. [Chi tiết đợt sửa](docs/PERFORMANCE_2026-11-18.md).
 
-**Ảnh trên landing:** NEWS hiển thị ảnh đã tải lên; ảnh bìa và poster giữ tỷ lệ, có thể có khoảng trống quanh ảnh dọc. Bài không ảnh vẫn hiển thị chữ. Các hướng dẫn link/preview này thuộc bản sửa 07/11, chỉ có trên Production sau khi release cả backend và giao diện mới.
+**Ảnh trên landing:** NEWS hiển thị ảnh đã tải lên; ảnh bìa và poster giữ tỷ lệ, có thể có khoảng trống quanh ảnh dọc. Bài không ảnh vẫn hiển thị chữ.
 
-Ảnh nháp trong kho LAH không được công khai. Ảnh đang được nội dung đã xuất bản sử dụng vẫn được công khai. Ẩn/xóa nội dung không xóa file trong kho; hiện chưa có màn hình dọn file thừa. Link ảnh bên ngoài chịu quyền truy cập của nơi lưu ảnh đó.
+Ảnh nháp không được công khai. Ảnh của nội dung đã xuất bản và ảnh sản phẩm được công khai. Ẩn/xóa nội dung không xóa file gốc trong kho; hiện chưa có màn hình dọn file thừa. Link ảnh bên ngoài chịu quyền truy cập của nơi lưu ảnh đó.
 
 ## 7. Người đăng ký newsletter
 
@@ -86,4 +87,4 @@ Draft/unreferenced uploads chỉ admin xem; unpublish chặn yêu cầu cấp li
 
 Backend đã kết nối Resend để gửi email xác nhận. **Chờ xác nhận email** nghĩa là người đăng ký chưa hoàn tất xác nhận; không bảo đảm thư đã đến inbox. Sau khi người dùng mở link và bấm xác nhận, trạng thái thành **Active**; hủy nhận tin thành **Unsubscribed**. Chọn **Tải lại danh sách** để thấy trạng thái mới.
 
-Hiện chưa có màn hình soạn/gửi newsletter hàng loạt hoặc kích hoạt liên hệ thủ công. Email giao PDF sau thanh toán cũng chưa hoạt động. Chi tiết thay đổi nằm trong [CHANGELOG.md](CHANGELOG.md).
+Hiện chưa có màn hình soạn/gửi newsletter hàng loạt hoặc kích hoạt liên hệ thủ công. Chi tiết thay đổi nằm trong [CHANGELOG.md](CHANGELOG.md).

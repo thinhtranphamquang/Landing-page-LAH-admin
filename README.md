@@ -4,11 +4,15 @@ Standalone React/Vite administration console with a Vietnamese interface for con
 
 Start with [AGENTS.md](AGENTS.md), [project context](PROJECT_CONTEXT.md),
 [current handoff](docs/PROJECT_HANDOFF.md) and [new-device setup](docs/NEW_DEVICE_SETUP.md).
-08 Nov: private video bucket, both migrations and backend release are complete;
-Admin PR7 has merged into main. Its deployment and live upload acceptance have not
-been verified in this documentation task. Admin main triggers Production deployment.
-Backend runbook: `docs/VIDEO_BACKGROUND_UPLOAD.md`. Dated test notes below retain
-their original scope; they do not replace the current handoff.
+Admin `main` triggers Production deployment. Current Production state and open
+work live only in the handoff. Backend runbook: `docs/VIDEO_BACKGROUND_UPLOAD.md`.
+
+Current scope (27 Nov): CMS News/Music/Video (Draft/Published), digital-only Store
+products with private PDF, Orders (SePay/VietQR), read-only Newsletter. Teasers are
+10–20 s clips compressed in the browser to MP4 ≤ 15 MiB (Chrome/Edge) and looped in
+full. **Dated sections below are history**: where they mention clip start/end,
+50 MiB/1–1800 s uploads, PHYSICAL products or disabled checkout, they have been
+superseded.
 
 See [the user guide](HUONG_DAN_QUAN_TRI.md) and [Admin design system](ADMIN_DESIGN_SYSTEM.md).
 Supabase Auth handles email/password
