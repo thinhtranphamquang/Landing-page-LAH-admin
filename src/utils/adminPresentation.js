@@ -84,6 +84,9 @@ export function validateDraft(fields, draft, pageKey) {
 
 export function mutationMessage(result, action = "save") {
   const status = result.error?.response?.status;
+  // The server explains why a sold product cannot be deleted (retire it as Hết hàng instead).
+  if (result.error?.response?.data?.code === "PRODUCT_HAS_ORDERS" && typeof result.error.response.data.message === "string")
+    return result.error.response.data.message;
   if (status === 409)
     return "Sản phẩm này đã tồn tại. Hãy đổi tên hoặc loại sản phẩm rồi thử lại.";
   if (status === 401)

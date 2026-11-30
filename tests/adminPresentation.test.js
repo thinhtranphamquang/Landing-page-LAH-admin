@@ -87,4 +87,8 @@ test("write failures are actionable Vietnamese messages without claiming local s
   );
   assert.match(mutationMessage({ error: {} }), /Chưa thể xác nhận đã lưu/);
   assert.match(mutationMessage({ error: {} }, "delete"), /tải lại danh sách/);
+  assert.equal(
+    mutationMessage({ error: { response: { status: 409, data: { code: "PRODUCT_HAS_ORDERS", message: "Không thể xoá: đã có đơn." } } } }, "delete"),
+    "Không thể xoá: đã có đơn.",
+  );
 });
