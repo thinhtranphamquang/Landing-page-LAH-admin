@@ -17,6 +17,7 @@ Repo này phụ trách console quản trị riêng. Public UI ở `Landing-page-
 - Video upload dùng private Storage ticket, progress/cancel/retry và preview lặp toàn clip cắt sẵn; không log/lưu capability hoặc signed URL. Upload không tự save/publish. Không đổi YouTube thành nguồn background hay tự đưa clip QA lên cloud.
 - Vite chỉ nhận API/Public URL, Supabase URL/publishable key; không DB/service-role/Resend/signing secret. Không ghi đè env đã có. Không tạo lại admin hoặc nới role để chữa deployment.
 - Kiểm tra Git status/HEAD/diff trước; fetch khi đối chiếu remote. Không reset/clean/stash công việc người dùng. Nhánh mới `claude/` (nhánh cũ trước 23/11 dùng `codex/`); stage explicit file đúng scope. Main là Production Branch; không tự merge/deploy từ checklist.
+- Commit theo Conventional Commits: `<type>(<scope>): <mô tả>`, type là `feat`/`fix`/`docs`/`style`/`refactor`/`test`/`chore` (scope tuỳ chọn), dòng đầu ≤ 72 ký tự, thể mệnh lệnh, kết thúc bằng dòng `Co-Authored-By` khi agent tạo commit. **Mọi nội dung đưa lên GitHub viết bằng tiếng Anh**: commit message (tiêu đề và thân), tên nhánh, tiêu đề và mô tả PR, comment review. Tài liệu trong repo (AGENTS, handoff, CHANGELOG, specs) vẫn viết tiếng Việt.
 
 ## Kiểm chứng và bàn giao
 
