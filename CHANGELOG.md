@@ -1,5 +1,10 @@
 # Changelog — LAH Admin
 
+## 2026-11-30 — Quy tắc commit
+
+- `AGENTS.md`: thêm quy tắc Conventional Commits và yêu cầu mọi nội dung đưa lên GitHub (commit, tên nhánh, PR, comment review) viết bằng tiếng Anh; tài liệu trong repo vẫn tiếng Việt. Quy tắc giống nhau ở ba repo.
+- Chỉ tài liệu: không đổi runtime. Kiểm tra diff và secret; không chạy lại app suites.
+
 ## 2026-11-27 — Dọn docs lỗi thời (P1)
 
 - `docs/NEW_DEVICE_SETUP.md` (giống nhau ở ba repo): bỏ SHA lịch sử, nhắc `CLAUDE.md`/`docs/history/`, thêm nhóm env checkout/media.
