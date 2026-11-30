@@ -1,5 +1,10 @@
 # Changelog — LAH Admin
 
+## 2026-11-30 — Báo đúng lý do không xoá được sản phẩm đã bán
+
+- `mutationMessage` (`src/utils/adminPresentation.js`): khi BE trả 409 `PRODUCT_HAS_ORDERS` thì hiện thông báo của server (chuyển sang Hết hàng thay vì xoá) thay cho câu "Sản phẩm này đã tồn tại". Gỡ PDF đã hiện thông báo server qua `ordersApiCore`.
+- Kiểm tra: `npm test` 54/54, build. Chưa deploy.
+
 ## 2026-11-30 — Quy tắc commit
 
 - `AGENTS.md`: thêm quy tắc Conventional Commits và yêu cầu mọi nội dung đưa lên GitHub (commit, tên nhánh, PR, comment review) viết bằng tiếng Anh; tài liệu trong repo vẫn tiếng Việt. Quy tắc giống nhau ở ba repo.
