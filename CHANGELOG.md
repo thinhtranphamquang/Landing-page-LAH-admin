@@ -1,5 +1,13 @@
 # Changelog — LAH Admin
 
+## 2026-12-09 — Redesign giai đoạn 2: khung
+
+- `AppShell` (`AdminUI.jsx`): tiêu đề trang (H1, serif) chuyển lên topbar, bỏ breadcrumb; menu tài khoản mới (email, Hướng dẫn, Đăng xuất; Escape/bấm ngoài để đóng) thay avatar "LAH" và nút Đăng xuất dưới sidebar; bỏ card "Mới bắt đầu?", subtitle cạnh logo, chấm mục đang chọn và footer. Số đơn "Cần kiểm tra" hiện cạnh Đơn hàng (lỗi tải hoặc 0 thì ẩn).
+- `PageHeader` chỉ còn mô tả + hành động; focus sau khi chuyển trang vào `.topbar-title` (`App.jsx`).
+- `adminUi.js`: menu bỏ Trang chủ, Lịch diễn, Thư viện ảnh, Hồ sơ nghệ sĩ (route giữ nguyên); "Cài đặt & hướng dẫn" đổi tên thành "Hướng dẫn". Test mới trong `tests/adminModules.test.js`.
+- `workspace.css`: xoá rule của các phần tử đã bỏ; thêm khối "Redesign giai đoạn 2". `HUONG_DAN_QUAN_TRI.md` cập nhật vị trí Đăng xuất và menu.
+- Kiểm tra: `npm test` 56/56, `npm run build`. Xem qua harness cục bộ dữ liệu giả ở 1440px và 375px. Chưa QA với session thật, chưa deploy. Nhánh nối tiếp PR giai đoạn 1.
+
 ## 2026-12-09 — Redesign giai đoạn 1: nền tảng hướng A
 
 - Thiết kế mới theo [spec](docs/superpowers/specs/2026-12-08-admin-redesign-design.md) và [plan](docs/superpowers/plans/2026-12-08-admin-redesign.md) người dùng duyệt 09/12 (hướng A, phong cách gần anthropic.com; chỉ lấy phong cách, không dùng font/logo/tài sản của Anthropic). `AGENTS.md`, `ADMIN_DESIGN_SYSTEM.md`, `PROJECT_CONTEXT.md` cập nhật theo.

@@ -55,3 +55,15 @@ test("orders page is routed and listed under the store group", async () => {
   assert.ok(navigation.find((group) => group.items.includes("store")).items.includes("orders"));
   assert.equal(pages.orders.title, "Đơn hàng");
 });
+
+test("menu hides unused modules but their routes still resolve", async () => {
+  const { navigation, pages } = await import("../src/data/adminUi.js");
+  const inMenu = navigation.flatMap((group) => group.items);
+  assert.deepEqual(inMenu, ["dashboard", "news", "music", "video", "store", "orders", "newsletter", "settings"]);
+  for (const key of ["home", "tour", "gallery", "profile"]) {
+    assert.ok(!inMenu.includes(key), `${key} should not be in the menu`);
+    assert.equal(getPageFromRoute(`/admin/${key}`), key);
+  }
+  assert.equal(pages.settings.title, "Hướng dẫn");
+});
+

@@ -1,14 +1,14 @@
 # Quản lý website LAH
 
-Hướng dẫn dành cho người quản lý nội dung. Cập nhật ngày 27/11/2026.
+Hướng dẫn dành cho người quản lý nội dung. Cập nhật ngày 09/12/2026.
 
 ## 1. Bắt đầu
 
 Đăng nhập bằng email và mật khẩu đã được cấp. Nếu chưa có tài khoản hoặc quên mật khẩu, liên hệ người phụ trách website. Không chia sẻ mật khẩu với người khác.
 
-Sau khi đăng nhập, trang **Tổng quan** giúp bạn chọn công việc. Menu bên trái được chia thành Nội dung website, Cửa hàng và Quản trị. Trên điện thoại, bấm nút menu ở góc trên bên trái.
+Sau khi đăng nhập, trang **Tổng quan** giúp bạn chọn công việc. Menu bên trái được chia thành Nội dung, Cửa hàng và Quản trị. Khi có đơn cần kiểm tra, mục **Đơn hàng** hiện số đơn màu cam. Trên điện thoại, bấm nút menu ở góc trên bên trái.
 
-Nút **Xem website** mở website công khai trong tab mới. Dùng **Cài đặt & hướng dẫn** để xem tài khoản hiện tại và các câu hỏi thường gặp.
+Nút **Xem website** mở website công khai trong tab mới. Bấm nút tài khoản (chữ cái đầu email) ở góc trên bên phải để xem email đang đăng nhập, mở **Hướng dẫn** hoặc **Đăng xuất**.
 
 ## 2. Hiểu trạng thái trước khi chỉnh sửa
 
@@ -19,7 +19,7 @@ Nút **Xem website** mở website công khai trong tab mới. Dùng **Cài đặ
 | Chưa tải được | Chọn **Thử lại**. Nếu vẫn lỗi, liên hệ người phụ trách. Không cần nhập lại dữ liệu đã lưu trước đó. |
 | Chỉ lưu bản nháp trên máy này | Nội dung chỉ nằm trong trình duyệt hiện tại, chưa xuất hiện trên website và chưa chia sẻ sang thiết bị khác. Xóa dữ liệu trình duyệt có thể làm mất bản nháp. |
 
-Sản phẩm, Đơn hàng, Bài viết, Âm nhạc, Video và Người đăng ký đã kết nối hệ thống. Trang chủ, Thư viện ảnh và Hồ sơ nghệ sĩ còn lưu bản nháp trên máy. Lịch diễn chưa có dịch vụ hoạt động.
+Sản phẩm, Đơn hàng, Bài viết, Âm nhạc, Video và Người đăng ký đã kết nối hệ thống. Trang chủ, Thư viện ảnh, Hồ sơ nghệ sĩ (bản nháp trên máy) và Lịch diễn (chưa có dịch vụ) không còn trong menu vì chưa hiển thị trên website.
 
 ## 3. Thêm sản phẩm
 
@@ -53,7 +53,7 @@ Nếu hệ thống chưa xác nhận đã lưu, nội dung bạn nhập vẫn đ
 
 Nếu chưa thể xác nhận đã xóa, đóng hộp xác nhận, tải lại danh sách để biết sản phẩm còn hay đã bị xóa trước khi thử tiếp.
 
-Khi làm xong trên máy dùng chung, chọn **Đăng xuất**. Không xóa dữ liệu trình duyệt khi còn bản nháp cần giữ.
+Khi làm xong trên máy dùng chung, mở nút tài khoản ở góc trên bên phải và chọn **Đăng xuất**. Không xóa dữ liệu trình duyệt khi còn bản nháp cần giữ.
 
 
 ## 6. Bài viết, Âm nhạc, Video và ảnh

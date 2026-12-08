@@ -363,58 +363,6 @@ img {
   width: 18px;
   height: 18px;
 }
-.nav-active-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--forest);
-  margin-left: auto;
-}
-.sidebar-bottom {
-  margin-top: auto;
-  border-top: 1px solid var(--line);
-  padding: 16px 0;
-}
-.sidebar-help {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 12px;
-  border-radius: 9px;
-  background: var(--canvas);
-  text-decoration: none;
-}
-.sidebar-help strong {
-  display: block;
-  font-size: var(--t-sm);
-}
-.sidebar-help small {
-  font-size: var(--t-sm);
-  color: var(--muted);
-  display: block;
-  margin-top: 2px;
-}
-.sidebar-help > svg:last-child {
-  margin-left: auto;
-}
-.logout-button {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 44px;
-  padding: 10px 12px;
-  margin-top: 8px;
-  background: none;
-  border: 0;
-  font-size: var(--t-sm);
-  color: var(--muted);
-  border-radius: 8px;
-}
-.logout-button:hover {
-  background: var(--danger-bg);
-  color: var(--danger);
-}
 .main-shell {
   margin-left: var(--sidebar);
 }
@@ -430,17 +378,6 @@ img {
   padding: 0 36px;
   background: rgba(255, 255, 255, 0.97);
   border-bottom: 1px solid var(--line);
-}
-.breadcrumb {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  font-size: var(--t-sm);
-  color: var(--muted);
-}
-.breadcrumb strong {
-  font-weight: 600;
-  color: var(--ink);
 }
 .topbar-right {
   display: flex;
@@ -459,19 +396,6 @@ img {
 .website-link:hover {
   color: var(--forest);
   text-decoration: underline;
-}
-.avatar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  background: var(--sand);
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  font-size: var(--t-sm);
-  font-weight: 600;
-  color: var(--forest);
 }
 .mobile-menu-toggle {
   display: none;
@@ -500,16 +424,6 @@ img {
 }
 .page-actions {
   flex-shrink: 0;
-}
-.workspace-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-top: 1px solid var(--line);
-  margin-top: 40px;
-  padding: 20px 0;
-  font-size: var(--t-sm);
-  color: var(--muted);
 }
 .welcome-banner {
   position: relative;
@@ -1724,13 +1638,6 @@ select[aria-invalid="true"] {
     height: 64px;
     padding: 0 16px;
   }
-  .breadcrumb {
-    margin-right: auto;
-  }
-  .breadcrumb > span,
-  .breadcrumb > svg {
-    display: none;
-  }
   .topbar-right {
     gap: 12px;
   }
@@ -1765,9 +1672,6 @@ select[aria-invalid="true"] {
   }
   .mobile-menu .nav-link {
     font-size: var(--t-base);
-  }
-  .mobile-menu .sidebar-bottom {
-    margin-top: 20px;
   }
   .toast {
     left: 50%;
@@ -1812,14 +1716,8 @@ select[aria-invalid="true"] {
   .page-actions .button {
     width: 100%;
   }
-  .breadcrumb {
-    font-size: var(--t-sm);
-  }
   .website-link {
     font-size: var(--t-sm);
-  }
-  .avatar {
-    display: none;
   }
   .welcome-banner {
     padding: 24px;
@@ -1893,12 +1791,6 @@ select[aria-invalid="true"] {
   }
   .guide-panel p {
     font-size: var(--t-sm);
-  }
-  .workspace-footer {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 5px;
-    margin-top: 28px;
   }
   .collection-heading {
     align-items: flex-start;
@@ -2167,16 +2059,6 @@ select[aria-invalid="true"] {
 .nav-group > p {
   font-size: var(--t-sm);
 }
-.sidebar-help strong {
-  font-size: var(--t-sm);
-}
-.sidebar-help small {
-  font-size: var(--t-sm);
-}
-.logout-button {
-  font-size: var(--t-sm);
-}
-.breadcrumb,
 .website-link {
   font-size: var(--t-sm);
 }
@@ -2287,9 +2169,6 @@ select[aria-invalid="true"] {
 .login-help p {
   font-size: var(--t-sm);
 }
-.workspace-footer {
-  font-size: var(--t-sm);
-}
 .form-error,
 .error-summary {
   font-size: var(--t-sm);
@@ -2302,9 +2181,6 @@ select[aria-invalid="true"] {
     gap: 12px;
   }
   .category-tabs button {
-    font-size: var(--t-sm);
-  }
-  .breadcrumb {
     font-size: var(--t-sm);
   }
   .website-link {
@@ -2413,7 +2289,6 @@ body { background: var(--canvas); }
 .nav-link { color: var(--ink); }
 .nav-link:hover { background: var(--sand); }
 .nav-link.active { background: var(--sand); box-shadow: inset 3px 0 0 var(--brand); }
-.nav-active-dot { display: none; }
 .panel { border-radius: var(--radius); }
 
 /* Bảng: chữ cỡ thường, tiêu đề cột không nền */
@@ -2445,3 +2320,71 @@ body { background: var(--canvas); }
   transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .2s ease, transform .12s ease;
 }
 .button:active:not(:disabled), .icon-button:active:not(:disabled) { transform: scale(.97); }
+
+/* ============================================================
+   Redesign giai đoạn 2 — khung (09/12/2026)
+   Sidebar gọn, H1 trên topbar, menu tài khoản, không footer.
+   ============================================================ */
+:root { --sidebar: 232px; --topbar: 80px; }
+.sidebar { padding: 0 16px 24px; }
+.brand-link { padding: 24px 12px 32px; }
+.brand-mark { font-size: 36px; letter-spacing: -3px; }
+.brand-mark span { color: var(--brand); }
+.brand.light .brand-mark span { color: var(--lime); }
+.nav-group { margin-bottom: 24px; }
+.nav-group > p { margin: 0 0 4px; padding: 0 12px; letter-spacing: 0; }
+.nav-link { min-height: 40px; padding: 8px 12px; margin-bottom: 2px; border-radius: var(--r-ctl); }
+.nav-count {
+  margin-left: auto; min-width: 22px; height: 22px; padding: 0 7px; border-radius: var(--r-pill);
+  background: var(--clay); color: #fff; font-size: var(--t-sm); line-height: 22px; font-weight: 600; text-align: center;
+}
+
+.topbar { height: var(--topbar); padding: 0 32px; gap: 16px; justify-content: flex-start; border-bottom-color: transparent; }
+.topbar-title {
+  margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: var(--serif); font-weight: 400; font-size: var(--t-xl); line-height: 40px;
+}
+.topbar-title:focus { outline: 0; }
+.topbar-right { margin-left: auto; gap: 16px; }
+.website-link { font-size: var(--t-base); font-weight: 500; color: var(--ink); }
+.website-link:hover { color: var(--ink); }
+
+.account { position: relative; }
+.account-button {
+  display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 10px 0 6px;
+  border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--surface); color: var(--ink);
+}
+.account-button:hover { background: var(--sand); }
+.account-initial {
+  width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--ink); color: var(--canvas); font-size: var(--t-sm); font-weight: 600;
+}
+.account-menu {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; width: 280px; padding: 8px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: 0 16px 40px rgb(20 20 19 / 0.12);
+  animation: account-in .18s ease-out; transform-origin: top right;
+}
+@keyframes account-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.account-menu p { display: grid; gap: 2px; padding: 8px 12px 12px; margin-bottom: 8px; border-bottom: 1px solid var(--line); font-size: var(--t-sm); color: var(--ink-2); }
+.account-menu p strong { font-size: var(--t-base); font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.account-menu a, .account-menu button {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 12px;
+  border: 0; border-radius: var(--r-ctl); background: none; color: var(--ink); font: inherit; text-align: left; text-decoration: none;
+}
+.account-menu a:hover, .account-menu button:hover { background: var(--sand); }
+
+.workspace { max-width: 1440px; margin: 0; padding: 8px 32px 48px; min-height: calc(100vh - var(--topbar)); }
+.page-header { margin-bottom: 24px; align-items: flex-start; }
+.page-header p { margin: 0; max-width: 72ch; font-size: var(--t-base); color: var(--ink-2); }
+.page-header .page-actions { margin-left: auto; }
+
+@media (max-width: 900px) {
+  :root { --topbar: 64px; }
+  .topbar { padding: 0 16px; gap: 8px; }
+  .topbar-title { font-size: 26px; line-height: 34px; }
+  .website-link-label { display: none; }
+  .workspace { padding: 8px 16px 40px; }
+}
+@media (prefers-reduced-motion: reduce) { .account-menu { animation: none; } }
+
