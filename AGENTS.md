@@ -10,7 +10,7 @@ Repo này phụ trách console quản trị riêng. Public UI ở `Landing-page-
 
 ## Quy tắc
 
-- React/Vite, CSS thủ công, giao diện tiếng Việt đã được người dùng duyệt 06/11. Giữ thiết kế `AdminUI.jsx`/`workspace.css`, không tự redesign hoặc thêm UI framework.
+- React/Vite, CSS thủ công, giao diện tiếng Việt. Thiết kế hiện hành theo spec redesign người dùng duyệt 09/12/2026 (hướng A, phong cách gần anthropic.com): `docs/superpowers/specs/2026-12-08-admin-redesign-design.md`, triển khai theo plan `docs/superpowers/plans/2026-12-08-admin-redesign.md`. Chỉ đổi giao diện theo spec/plan đã duyệt; không tự thêm hướng mới hoặc UI framework. Chỉ lấy phong cách, không dùng font riêng, logo hay tài sản của Anthropic.
 - Giữ auth Supabase thật + `/api/auth/me`; chỉ backend app_metadata admin cấp quyền. Không demo credential/localStorage flag/user_metadata/email allowlist.
 - API/service trong `src/services/`. News/Music/Video/Store lưu server; Newsletter chỉ đọc; Home/Gallery/Profile còn local draft. Tour có mapping nhưng backend chưa mount. Không sample fallback hoặc giả lưu thành công khi server lỗi.
 - Form giữ input khi lỗi, xác nhận bỏ draft, busy guard, keyboard/focus, loading/error/empty/retry. Recheck mạng/5xx giữ editor đã xác minh; 401/403/sign-out vẫn đóng quyền. Backend guard mọi write.

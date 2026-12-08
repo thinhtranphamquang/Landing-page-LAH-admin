@@ -40,7 +40,7 @@ function OrderDetail({ orderId, onChanged, showToast }) {
     <section className="panel order-detail" aria-labelledby="order-detail-title">
       <div className="collection-heading">
         <div>
-          <h2 id="order-detail-title">Đơn {order.orderCode}</h2>
+          <h2 id="order-detail-title">Đơn <span className="mono">{order.orderCode}</span></h2>
           <p>{order.customerName} · {order.customerEmail}{order.customerPhone ? ` · ${order.customerPhone}` : ""} · {paymentMethodLabel(order.paymentMethod)}</p>
         </div>
         <OrderStatus status={order.status} />
@@ -48,7 +48,7 @@ function OrderDetail({ orderId, onChanged, showToast }) {
       {order.reviewReason && <div className="notice amber"><Icon name="info" /><div><strong>Ghi chú kiểm tra</strong><p>{order.reviewReason}</p></div></div>}
       <dl className="order-facts">
         <div><dt>Tổng tiền</dt><dd>{formatVnd(order.total)}</dd></div>
-        <div><dt>Nội dung chuyển khoản</dt><dd>{order.transferContent}</dd></div>
+        <div><dt>Nội dung chuyển khoản</dt><dd className="mono">{order.transferContent}</dd></div>
         <div><dt>Tạo lúc</dt><dd>{when(order.createdAt)}</dd></div>
         <div><dt>Hạn thanh toán</dt><dd>{when(order.expiresAt)}</dd></div>
         <div><dt>Thanh toán lúc</dt><dd>{when(order.paidAt)}</dd></div>
