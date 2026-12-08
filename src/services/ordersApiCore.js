@@ -45,6 +45,7 @@ export function createOrdersApi(apiClient) {
     getOrder: (orderId) => run("Chưa tải được chi tiết đơn.", () => apiClient.get(`/admin/orders/${id(orderId)}`)),
     reconcile: (orderId) => run("Chưa kiểm tra được với cổng thanh toán. Thử lại sau.", () => apiClient.post(`/admin/orders/${id(orderId)}/reconcile`, {})),
     resendEmail: (orderId) => run("Chưa gửi lại được email.", () => apiClient.post(`/admin/orders/${id(orderId)}/resend-email`, {})),
+    changeEmail: (orderId, email, note) => run("Chưa đổi được email.", () => apiClient.post(`/admin/orders/${id(orderId)}/customer-email`, { email, note })),
     resolve: (orderId, to, note) => run("Chưa cập nhật được đơn.", () => apiClient.post(`/admin/orders/${id(orderId)}/resolve`, { to, note })),
     listUnmatched: () => run("Chưa tải được giao dịch chưa khớp.", () => apiClient.get("/admin/orders/transactions"), (data) => {
       if (!Array.isArray(data?.items)) throw new Error("Invalid response");
