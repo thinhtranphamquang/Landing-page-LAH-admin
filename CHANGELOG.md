@@ -9,6 +9,11 @@
 - Kiểm tra: `npm test` 55/55, `npm run build` đạt (cảnh báo chunk/mediabunny có sẵn). Xem trang đăng nhập trên dev server; trang Đơn hàng qua harness cục bộ với dữ liệu giả ở 1440px và 375px. Chưa QA với session thật/DB local, chưa deploy.
 - Giới hạn: khung (breadcrumb, menu, footer), bảng đơn trên mobile và các trang khác chưa đổi bố cục — thuộc giai đoạn 2–5.
 
+## 2026-12-08 — Đổi email nhận hàng và hiện email bị trả về
+
+- `OrdersPage.jsx`: chi tiết đơn đã thanh toán có mục "Đổi email nhận hàng" (email mới, ghi chú bắt buộc, hộp xác nhận) gọi `ordersApi.changeEmail` → `POST /admin/orders/:id/customer-email`. Email có `errorCode=BOUNCED` hiện "Bị trả về (địa chỉ không nhận thư)". Bỏ chữ "VietQR" khỏi tiêu đề trang và mục giao dịch.
+- Kiểm tra: `npm test` 55/55, build. Đã lên Production (`main` `710ada6`, PR #26); người dùng đã thử đổi email trên Production ngày 08/12.
+
 ## 2026-11-30 — Báo đúng lý do không xoá được sản phẩm đã bán
 
 - `mutationMessage` (`src/utils/adminPresentation.js`): khi BE trả 409 `PRODUCT_HAS_ORDERS` thì hiện thông báo của server (chuyển sang Hết hàng thay vì xoá) thay cho câu "Sản phẩm này đã tồn tại". Gỡ PDF đã hiện thông báo server qua `ordersApiCore`.
