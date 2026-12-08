@@ -341,11 +341,9 @@ export const moduleConfigs = {
     addLabel: "Add Subscriber",
     storageKey: "lah-admin-newsletter",
     columns: [
-      { key: "status", label: "Status" },
       { key: "email", label: "Email" },
-      { key: "firstName", label: "First Name" },
-      { key: "lastName", label: "Last Name" },
-      { key: "country", label: "Country / Region" },
+      { key: "status", label: "Status" },
+      { key: "createdAt", label: "Signed up" },
     ],
     fields: [
       { key: "status", type: "select", options: ["Pending", "Active", "Unsubscribed"] },

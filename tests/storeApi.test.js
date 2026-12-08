@@ -43,3 +43,17 @@ test("new digital product gets delivery defaults and an accent-free product page
   assert.equal(payload.availability_note, "PDF sent by email after payment.");
   assert.equal(payload.href, "/store/product/ai-ngoai-anh-sheet-dan");
 });
+test("transient load errors retry once; other errors do not", async () => {
+  let calls = 0;
+  const flaky = async () => { calls += 1; if (calls === 1) throw {code: "ECONNABORTED"}; return {data: []}; };
+  assert.equal((await createAdminApi({get: flaky}).fetchAdminItems("store", [])).source, "api");
+  assert.equal(calls, 2);
+  calls = 0;
+  const denied = async () => { calls += 1; throw {response: {status: 403}}; };
+  const result = await createAdminApi({get: denied}).fetchAdminItems("store", []);
+  assert.equal(result.source, "error"); assert.equal(calls, 1); assert.match(result.message, /đăng nhập/i);
+  calls = 0;
+  const down = async () => { calls += 1; throw {response: {status: 503}}; };
+  const failed = await createAdminApi({get: down}).fetchAdminItems("store", []);
+  assert.equal(calls, 2); assert.match(failed.message, /503/);
+});

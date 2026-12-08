@@ -14,6 +14,23 @@ function getItemsFromResponse(data, pageKey) {
   return items;
 }
 
+export function isTransientError(error) {
+  const status = error?.response?.status;
+  if (status) return status >= 500;
+  return ["ECONNABORTED", "ETIMEDOUT", "ERR_NETWORK"].includes(error?.code);
+}
+
+// Lý do lỗi tải cho người dùng (không chứa token/URL ký).
+export function loadErrorMessage(error) {
+  const status = error?.response?.status;
+  if (status === 401 || status === 403) return "Phiên đăng nhập không còn quyền truy cập. Đăng nhập lại rồi thử lại.";
+  if (status >= 500) return `Máy chủ đang lỗi (mã ${status}). Thử lại sau ít phút.`;
+  if (status) return `Máy chủ từ chối yêu cầu (mã ${status}).`;
+  if (error?.code === "ECONNABORTED" || error?.code === "ETIMEDOUT") return "Máy chủ phản hồi quá chậm (quá thời gian chờ).";
+  if (error?.code === "ERR_NETWORK") return "Không kết nối được tới máy chủ. Kiểm tra mạng.";
+  return "Không đọc được dữ liệu từ máy chủ.";
+}
+
 function transformFromBackend(pageKey, item) {
   if (pageKey === "store") return transformBackendProduct(item);
   return transformGenericModuleItem(item);
@@ -33,11 +50,18 @@ async function fetchAdminItems(pageKey, fallbackItems) {
   }
 
   try {
-    const response = await apiClient.get(endpoint);
+    let response;
+    try {
+      response = await apiClient.get(endpoint);
+    } catch (error) {
+      // Lỗi tạm thời (hết giờ chờ, mất mạng, 5xx — vd. backend vừa khởi động) thì thử lại đúng 1 lần.
+      if (!isTransientError(error)) throw error;
+      response = await apiClient.get(endpoint);
+    }
     const items = getItemsFromResponse(response.data, pageKey).map((item) => transformFromBackend(pageKey, item));
     return { items, source: "api", error: null };
   } catch (error) {
-    return { items: [], source: "error", error };
+    return { items: [], source: "error", error, message: loadErrorMessage(error) };
   }
 }
 

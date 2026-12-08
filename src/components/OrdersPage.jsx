@@ -215,7 +215,7 @@ export function OrdersPage({ showToast }) {
                 {orderStatuses.map((s) => <option key={s} value={s}>{orderStatusLabel(s)}</option>)}
               </select>
             </label>
-            <button type="button" className="icon-button orders-refresh" aria-label="Tải lại danh sách" disabled={state.loading} onClick={refresh}><Icon name="refresh" /></button>
+            <button type="button" className={`button secondary orders-refresh${state.loading ? " is-loading" : ""}`} disabled={state.loading} onClick={refresh}><Icon name="refresh" size={18} />Tải lại</button>
           </form>
 
           <section className="panel orders-list" aria-label="Danh sách đơn hàng">

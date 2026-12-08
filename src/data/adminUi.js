@@ -65,7 +65,7 @@ export const pages = {
     singular: "người đăng ký",
     icon: "mail",
     description:
-      "Đăng ký từ website được lưu vào hệ thống. Chưa bật xác nhận hoặc gửi email; danh sách hiện chỉ để xem.",
+      "Người đăng ký nhận tin từ website, mới nhất ở trên. Trang này chỉ để xem; người đăng ký tự xác nhận qua email.",
     add: "Thêm liên hệ",
   },
   settings: {
@@ -122,6 +122,7 @@ export const labels = {
   firstName: "Tên",
   lastName: "Họ",
   country: "Quốc gia / khu vực",
+  createdAt: "Ngày đăng ký",
   publicName: "Tên nghệ sĩ",
   location: "Địa điểm hoạt động",
   genreTags: "Thể loại âm nhạc",

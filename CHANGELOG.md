@@ -1,5 +1,15 @@
 # Changelog — LAH Admin
 
+## 2026-12-09 — Redesign giai đoạn 5: Tổng quan, Hướng dẫn, Đăng nhập + lỗi tải danh sách
+
+- Lỗi "Chưa tải được nội dung" ở Sản phẩm (Production, 09/12): kiểm tra `GET /api/products` trả 200 (~210 ms), CORS từ admin đạt, dữ liệu qua được transform của admin, không có runtime error BE trong 24 giờ. Nguyên nhân nhiều khả năng là lỗi tạm thời (quá 9 s khi BE khởi động lạnh hoặc mạng); admin trước đây nuốt lỗi nên không thấy lý do. `adminApiCore.js`: `fetchAdminItems` tự thử lại 1 lần với lỗi tạm thời (timeout, mất mạng, 5xx; không thử lại 401/403/4xx) và trả `message` nêu lý do (`loadErrorMessage`); trạng thái lỗi hiện lý do đó. Test mới trong `tests/storeApi.test.js`.
+- Nút tải lại (danh sách và Đơn hàng): đổi từ nút chỉ có icon sang nút chữ "Tải lại" + icon mũi tên tròn một đầu, xoay khi đang tải (tắt khi giảm chuyển động).
+- Tổng quan (spec mục 7.4): "Cần xử lý" đếm đơn cần kiểm tra, giao dịch chưa khớp đơn, sản phẩm số thiếu file PDF (lỗi tải hiện "Không tải được…", không hiện 0); "Nội dung website" liệt kê Bài viết/Âm nhạc/Video/Sản phẩm với số theo trạng thái. Chưa có mục email bị trả về vì BE chưa có API tổng hợp.
+- Hướng dẫn: thẻ tài khoản + Đăng xuất, "Bắt đầu nhanh", câu hỏi thường gặp cập nhật (bỏ câu về bản nháp cục bộ và câu sản phẩm đã cũ). Đăng nhập: một thẻ giữa màn hình, nút hiện/ẩn mật khẩu, liên kết về website.
+- Người đăng ký: cột Email, Trạng thái, Ngày đăng ký (giờ đầy đủ ở tooltip); bỏ nhãn nguồn dữ liệu và dòng ghi chú chỉ đọc (đưa vào mô tả trang). Nhãn Đã xác nhận màu xanh, Chờ xác nhận/Bản nháp màu cam.
+- `workspace.css`: xoá CSS cũ của đăng nhập, welcome, quick action, dashboard, settings, FAQ; thêm khối "Redesign giai đoạn 5".
+- Kiểm tra: `npm test` 58/58, `npm run build` đạt. Harness cục bộ dữ liệu giả (Tổng quan, Hướng dẫn, Đăng nhập, Người đăng ký, Sản phẩm) ở 1440px và 375px, không tràn ngang. Chưa QA với session thật, chưa deploy; chưa tái hiện được lỗi tải trên Production nên chưa chứng minh bản sửa xử lý đúng ca thực tế.
+
 ## 2026-12-09 — Redesign giai đoạn 4: danh sách nội dung + trình soạn
 
 - Danh sách Bài viết/Âm nhạc/Video/Sản phẩm (`CollectionPage`, spec mục 7.2): nút "Thêm …" lên topbar (điện thoại: nút +); tìm kiếm, lọc trạng thái, danh mục (Sản phẩm, nay là ô chọn có số lượng) và tải lại trên một hàng ngoài panel; bỏ tiêu đề panel, nhãn "Đã kết nối" và dòng mẹo chung. Bảng: ảnh 40px + tên (bấm tên hoặc cả dòng để sửa), nút "Sửa" và menu "…" chứa Xóa (xác nhận nêu tên giữ nguyên); dưới 680px thành thẻ. Phân trang 8 mục, chỉ hiện nút khi có hơn 1 trang.
