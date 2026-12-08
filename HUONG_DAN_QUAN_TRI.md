@@ -25,10 +25,10 @@ Sản phẩm, Đơn hàng, Bài viết, Âm nhạc, Video và Người đăng k�
 
 Cửa hàng chỉ bán **sản phẩm số**: khách thanh toán bằng chuyển khoản QR, sau khi hệ thống xác nhận đã nhận tiền thì khách nhận email có link tải PDF.
 
-1. Chọn **Cửa hàng → Sản phẩm → Thêm sản phẩm**.
+1. Chọn **Cửa hàng → Sản phẩm**, rồi bấm **Thêm sản phẩm** ở góc trên bên phải (trên điện thoại là nút **+**).
 2. Điền tên, danh mục, loại sản phẩm và giá VND (số nguyên). Các ô có dấu `*` là bắt buộc. Hình thức giao hàng và đường dẫn trang sản phẩm được tự điền.
-3. Chọn tình trạng **Đang bán**, **Đặt trước** hoặc **Hết hàng**. Hết hàng sẽ khóa nút thêm vào giỏ trên website.
-4. Bấm **Tải ảnh từ máy** hoặc dán đường dẫn ảnh, rồi nhập mô tả. Mỗi dòng mô tả được lưu thành một đoạn.
+3. Ở mục **Xuất bản** (cột phải trên màn hình rộng, cuối biểu mẫu trên màn hình nhỏ), chọn tình trạng **Đang bán**, **Đặt trước** hoặc **Hết hàng**. Hết hàng sẽ khóa nút thêm vào giỏ trên website.
+4. Ở mục **Ảnh**, bấm **Tải ảnh từ máy** hoặc dán đường dẫn ảnh, rồi nhập mô tả. Mỗi dòng mô tả được lưu thành một đoạn.
 5. Trong **File giao cho khách (sản phẩm số)**, chọn file PDF. File được gắn vào sản phẩm khi bấm **Lưu thay đổi**. Nếu bước gắn lỗi, biểu mẫu mở lại với nút **Gắn file PDF đã tải**. Link YouTube gửi kèm (không bắt buộc) thêm được sau khi lưu.
 6. Chọn **Lưu thay đổi** và chờ thông báo **Đã lưu thay đổi lên hệ thống**.
 7. Chọn **Mở cửa hàng**, tải lại trang để kiểm tra.
@@ -40,9 +40,9 @@ Sản phẩm chưa có PDF hiện nhãn **Thiếu PDF** trong danh sách; khách
 ## 4. Tìm, sửa hoặc xóa
 
 - Tìm theo tên hoặc thông tin sản phẩm. Có thể gõ tiếng Việt không dấu.
-- Dùng danh mục Âm nhạc / Vật phẩm và bộ lọc trạng thái để thu gọn danh sách. **Xóa bộ lọc** đưa danh sách về đầy đủ.
-- Chọn **Sửa**, cập nhật thông tin rồi lưu. Đổi tên không làm đổi mã sản phẩm.
-- Chọn biểu tượng thùng rác để xóa. Kiểm tra tên trong hộp xác nhận; **Giữ lại** để hủy, **Xóa nội dung** để xác nhận. Xóa thành công không thể hoàn tác.
+- Dùng bộ lọc trạng thái (và danh mục Âm nhạc / Vật phẩm ở Sản phẩm) để thu gọn danh sách. **Xóa bộ lọc** đưa danh sách về đầy đủ.
+- Bấm tên hoặc dòng nội dung (hoặc **Sửa**), cập nhật thông tin rồi lưu. Đổi tên không làm đổi mã sản phẩm.
+- Để xóa, bấm nút **…** ở cuối dòng rồi chọn **Xóa**. Kiểm tra tên trong hộp xác nhận; **Giữ lại** để hủy, **Xóa nội dung** để xác nhận. Xóa thành công không thể hoàn tác.
 - Nếu đóng biểu mẫu có thay đổi chưa lưu, chọn **Tiếp tục chỉnh sửa** để giữ nội dung hoặc **Bỏ thay đổi** để đóng.
 
 ## 5. Khi có lỗi

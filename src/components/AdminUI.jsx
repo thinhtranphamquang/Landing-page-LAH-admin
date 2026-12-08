@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { moduleConfigs } from "../data/adminData";
 import {
   fieldLabel,
@@ -61,8 +62,9 @@ const iconPaths = {
   chevronDown: "m6 9 6 6 6-6",
   back: "m15 5-7 7 7 7",
   copy: "M9 9h11v11H9z M15 9V4H4v11h5",
+  more: "M5 12h.01 M12 12h.01 M19 12h.01",
 };
-export function Icon({ name, size = 20 }) {
+export function Icon({ name, size = 20, weight = 1.6 }) {
   return (
     <svg
       width={size}
@@ -70,7 +72,7 @@ export function Icon({ name, size = 20 }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.6"
+      strokeWidth={weight}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -107,7 +109,7 @@ function Modal({ title, children, onClose, className = "", busy = false }) {
       dialog.close();
       document.body.style.overflow = oldOverflow;
       if (previous?.isConnected) previous.focus();
-      else document.querySelector(".page-header h1")?.focus({ preventScroll: true });
+      else document.querySelector(".topbar-title")?.focus({ preventScroll: true });
     };
   }, []);
   return (
@@ -135,10 +137,7 @@ function Modal({ title, children, onClose, className = "", busy = false }) {
       }}
     >
       <header className="modal-header">
-        <div>
-          <span className="eyebrow">LAH · Không gian quản lý</span>
-          <h2 id={id}>{title}</h2>
-        </div>
+        <h2 id={id}>{title}</h2>
         <button
           type="button"
           className="icon-button"
@@ -163,15 +162,77 @@ export function PageHeader({ description, children }) {
     </div>
   );
 }
+// Hành động chính của trang (vd. "Thêm bài viết") hiện ở góc phải topbar, cạnh "Xem website".
+function TopbarAction({ children }) {
+  const [target, setTarget] = useState(null);
+  useEffect(() => setTarget(document.getElementById("topbar-actions")), []);
+  return target ? createPortal(children, target) : null;
+}
+// Menu "…" của một dòng: chứa thao tác hiếm/nguy hiểm (Xoá). Escape hoặc bấm ngoài để đóng.
+function RowMenu({ label, onDelete }) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef(null);
+  const buttonRef = useRef(null);
+  const menuId = useId();
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (event) => {
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        setOpen(false);
+        buttonRef.current?.focus();
+      }
+    };
+    const onPointer = (event) => {
+      if (!wrapRef.current?.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
+  }, [open]);
+  return (
+    <div className="row-menu" ref={wrapRef}>
+      <button
+        ref={buttonRef}
+        type="button"
+        className="icon-button"
+        aria-haspopup="true"
+        aria-expanded={open}
+        aria-controls={menuId}
+        aria-label={`Thao tác khác cho ${label}`}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <Icon name="more" weight={3} />
+      </button>
+      {open && (
+        <div className="row-menu-list" id={menuId}>
+          <button
+            type="button"
+            className="is-danger"
+            onClick={() => {
+              setOpen(false);
+              onDelete();
+            }}
+          >
+            <Icon name="trash" size={18} />
+            Xóa
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
 export function StatusPill({ status }) {
   const tone = ["Live", "Published"].includes(status)
     ? "green"
-    : ["Pre-order", "Scheduled"].includes(status)
+    : ["Pre-order", "Scheduled", "Draft"].includes(status)
       ? "amber"
       : "neutral";
   return (
     <span className={`badge ${tone}`}>
-      <span className="status-dot" />
       {optionLabels[status] || status}
     </span>
   );
@@ -416,6 +477,7 @@ export function AppShell({ activePage, onNavigate, onLogout, user, children }) {
             {pages[activePage]?.title}
           </h1>
           <div className="topbar-right">
+            <div className="topbar-actions" id="topbar-actions" />
             <a
               className="website-link"
               href={publicSite}
@@ -894,27 +956,37 @@ function Editor({ pageKey, item, followUp, onSaved, onClose, onDirtyChange }) {
     } catch (err) { setError(err.message); setTimeout(() => summary.current?.focus(), 0); }
     finally { inFlight.current = false; setBusy(false); setUploading(false); }
   };
+  // Cột chính: các trường nội dung. Cột phải ("Xuất bản"): trạng thái + ảnh, ≥ 1180px nằm bên phải.
+  const asideKeys = ["status", "imageUrl"].filter((key) => config.fields.some((f) => f.key === key));
   const groups =
     pageKey === "store"
       ? [
-          {
-            title: "Thông tin cơ bản",
-            note: "Giúp khách hàng nhận biết sản phẩm.",
-            keys: ["title", "category", "type", "price", "status"],
-          },
-          {
-            title: "Hình ảnh & nội dung",
-            note: "Những thông tin hiển thị trên trang sản phẩm.",
-            keys: ["imageUrl", "description"],
-          },
+          { title: "Thông tin cơ bản", keys: ["title", "category", "type", "price"] },
+          { title: "Mô tả", keys: ["description"] },
         ]
-      : [
-          {
-            title: "Thông tin nội dung",
-            note: "Điền các trường có dấu * để tiếp tục.",
-            keys: config.fields.map((f) => f.key),
-          },
-        ];
+      : [{ title: "", keys: config.fields.map((f) => f.key).filter((key) => !asideKeys.includes(key) && !(pageKey === "video" && key === "teaserUrl")) }];
+  const renderField = (key) => {
+    const field = config.fields.find((f) => f.key === key);
+    return field ? (
+      <Field
+        key={key}
+        field={field}
+        pageKey={pageKey}
+        value={draft[key]}
+        error={errors[key]}
+        onUpload={["news", "music", "video", "store"].includes(pageKey) ? upload : undefined}
+        onChange={(name, value) => {
+          setDraft((d) => ({ ...d, [name]: value }));
+          setErrors((current) => {
+            const next = { ...current };
+            delete next[name];
+            return next;
+          });
+        }}
+      />
+    ) : null;
+  };
+  const busyText = uploading ? `Đang tải ${uploading === "video" ? "video" : "ảnh"}` : "Đang lưu";
   return (
     <>
       <Modal
@@ -962,72 +1034,54 @@ function Editor({ pageKey, item, followUp, onSaved, onClose, onDirtyChange }) {
                 ))}
               </div>
             )}
-            <fieldset disabled={busy} className="editor-fieldset">
-              {groups.map((group, index) => (
-                <section className="form-section" key={group.title}>
-                  <div className="form-section-heading">
-                    <span>{String(index + 1).padStart(2, "0")}</span>
-                    <div>
-                      <h3>{group.title}</h3>
-                      {group.note && <p>{group.note}</p>}
-                    </div>
-                  </div>
-                  <div className="field-grid">
-                    {group.keys.map((key) => {
-                      if (pageKey === "video" && key === "teaserUrl") return null;
-                      const field = config.fields.find((f) => f.key === key);
-                      return field ? (
-                        <Field
-                          key={key}
-                          field={field}
-                          pageKey={pageKey}
-                          value={draft[key]}
-                          error={errors[key]}
-                          onUpload={["news", "music", "video", "store"].includes(pageKey) ? upload : undefined}
-                          onChange={(name, value) => {
-                            setDraft((d) => ({ ...d, [name]: value }));
-                            setErrors((current) => {
-                              const next = { ...current };
-                              delete next[name];
-                              return next;
-                            });
-                          }}
-                        />
-                      ) : null;
-                    })}
-                  </div>
-                  {group.keys.includes("imageUrl") && draft.imageUrl && (
-                    <div className="image-preview">
-                      <ImageThumb
-                        large
-                        value={draft.imageUrl}
-                        title="Xem trước hình ảnh"
-                      />
-                      <span>
-                        Ảnh xem trước
-                        <br />
-                        <small>Kiểm tra ảnh trước khi lưu.</small>
-                      </span>
-                    </div>
+            <div className="editor-layout">
+              <div className="editor-main">
+                <fieldset disabled={busy} className="editor-fieldset">
+                  {groups.map((group) => (
+                    <section className="form-section" key={group.title || "fields"}>
+                      {group.title && <h3>{group.title}</h3>}
+                      <div className="field-grid">{group.keys.map(renderField)}</div>
+                    </section>
+                  ))}
+                </fieldset>
+                {pageKey === "store" && item?.deliveryType !== "PHYSICAL" && <StoreDigitalAssetField productId={item?.id} busy={busy}
+                  pendingFile={pendingPdf} onPendingChange={setPendingPdf} pendingFileName={followUp?.pendingFileName}
+                  onBusyChange={active => { inFlight.current = active; setBusy(active); }} />}
+                {pageKey === "video" && <VideoBackgroundField draft={draft} errors={errors} busy={busy}
+                  onBusyChange={active => { inFlight.current = active; setBusy(active); setUploading(active ? "video" : false); }}
+                  onChange={patch => {
+                    setDraft(current => ({ ...current, ...patch }));
+                    setErrors(current => { const next = { ...current }; Object.keys(patch).forEach(key => delete next[key]); return next; });
+                  }} />}
+              </div>
+              {asideKeys.length > 0 && (
+                <fieldset disabled={busy} className="editor-fieldset editor-aside">
+                  {asideKeys.includes("status") && (
+                    <section className="form-section">
+                      <h3>Xuất bản</h3>
+                      {renderField("status")}
+                    </section>
                   )}
-                </section>
-              ))}
-            </fieldset>
-            {pageKey === "store" && item?.deliveryType !== "PHYSICAL" && <StoreDigitalAssetField productId={item?.id} busy={busy}
-              pendingFile={pendingPdf} onPendingChange={setPendingPdf} pendingFileName={followUp?.pendingFileName}
-              onBusyChange={active => { inFlight.current = active; setBusy(active); }} />}
-            {pageKey === "video" && <VideoBackgroundField draft={draft} errors={errors} busy={busy}
-              onBusyChange={active => { inFlight.current = active; setBusy(active); setUploading(active ? "video" : false); }}
-              onChange={patch => {
-                setDraft(current => ({ ...current, ...patch }));
-                setErrors(current => { const next = { ...current }; Object.keys(patch).forEach(key => delete next[key]); return next; });
-              }} />}
+                  {asideKeys.includes("imageUrl") && (
+                    <section className="form-section">
+                      <h3>Ảnh</h3>
+                      {renderField("imageUrl")}
+                      {draft.imageUrl && (
+                        <div className="image-preview">
+                          <ImageThumb large value={draft.imageUrl} title="Ảnh xem trước" />
+                        </div>
+                      )}
+                    </section>
+                  )}
+                </fieldset>
+              )}
+            </div>
           </div>
           <footer className="editor-footer">
             <span className="save-hint">
-              <span className={`status-dot ${dirty ? "unsaved" : ""}`} />
+              <span className={`status-dot ${dirty ? "unsaved" : ""}`} aria-hidden="true" />
               {busy
-                ? uploading ? `Đang tải ${uploading === "video" ? "video" : "ảnh"}, vui lòng chờ…` : "Đang lưu, vui lòng chờ…"
+                ? `${busyText}, vui lòng chờ…`
                 : dirty
                   ? "Có thay đổi chưa lưu"
                   : "Chưa có thay đổi"}
@@ -1042,9 +1096,8 @@ function Editor({ pageKey, item, followUp, onSaved, onClose, onDirtyChange }) {
                 Hủy
               </button>
               <button type="submit" className="button primary" disabled={busy}>
-                <Icon name="check" />
                 {busy
-                  ? uploading ? `Đang tải ${uploading === "video" ? "video" : "ảnh"}…` : "Đang lưu…"
+                  ? `${busyText}…`
                   : local
                     ? "Lưu bản nháp trên máy"
                     : "Lưu thay đổi"}
@@ -1160,47 +1213,54 @@ export function CollectionPage({
       setBusy(false);
     }
   };
+  const nameOf = (item) => item.title || item.headline || item.email || item.tourName || "nội dung này";
+  const openEditor = (item) => setEditor({ item });
   const addButton = config.readOnly ? null : (
     <button
+      type="button"
       className="button primary"
       disabled={!ready}
       onClick={() => setEditor({ item: null })}
     >
       <Icon name="plus" size={18} />
-      {meta.add}
+      <span className="button-label">{meta.add}</span>
     </button>
   );
+  const hasThumb = config.fields.some((f) => f.key === "imageUrl");
   const renderCell = (column, item, index) => {
     const value = item[column.key];
     if (column.key === "status") return <StatusPill status={value} />;
     if (column.key === "price")
-      return (
-        <span className="price">
-          {Number(value).toLocaleString("vi-VN", {
-            style: "currency",
-            currency: "VND",
-          })}
-        </span>
-      );
+      return Number(value).toLocaleString("vi-VN", { style: "currency", currency: "VND" });
     if (/image/i.test(column.key)) return <ImageThumb value={value} />;
-    if (index === 0)
+    if (index === 0) {
+      const name = value || "Chưa đặt tên";
       return (
-        <div className="item-title">
-          {["store", "gallery"].includes(pageKey) && (
-            <ImageThumb value={item.imageUrl} />
-          )}
+        <div className="list-title">
+          {hasThumb && <ImageThumb value={item.imageUrl} />}
           <div>
-            <strong>{value || "Chưa đặt tên"}</strong>
-            {pageKey === "store" && <small>{item.type}</small>}
-            {pageKey === "store" && pdfIds && !pdfIds.has(item.id) && item.deliveryType !== "PHYSICAL" && (
-              <span className="badge amber" title="Khách trả tiền xong sẽ không nhận được file tự động">Thiếu PDF</span>
+            {config.readOnly ? (
+              <span className="list-name" title={name}>{name}</span>
+            ) : (
+              <button type="button" className="row-link list-name" title={name} onClick={() => openEditor(item)}>
+                {name}
+              </button>
+            )}
+            {pageKey === "store" && (
+              <span className="list-sub">
+                {item.type}
+                {pdfIds && !pdfIds.has(item.id) && item.deliveryType !== "PHYSICAL" && (
+                  <span className="badge amber" title="Khách trả tiền xong sẽ không nhận được file tự động">Thiếu PDF</span>
+                )}
+              </span>
             )}
           </div>
         </div>
       );
+    }
     if (column.key.toLowerCase().includes("url"))
       return (
-        <span className="cell-url" title={value}>
+        <span className="cell-ellipsis" title={value}>
           {value || "—"}
         </span>
       );
@@ -1212,108 +1272,78 @@ export function CollectionPage({
     pageKey === "store"
       ? config.columns.filter((c) => c.key !== "type")
       : config.columns;
+  const statusField = config.fields.find((f) => f.key === "status");
   return (
     <>
-      <PageHeader title={meta.title} description={meta.description}>
-        {addButton}
-      </PageHeader>
+      {addButton && <TopbarAction>{addButton}</TopbarAction>}
+      <PageHeader description={meta.description} />
       {local && <LocalNotice />}
-      <section
-        className="panel collection-panel"
-        aria-label={`Danh sách ${meta.title.toLowerCase()}`}
-      >
-        <div className="collection-heading">
-          <div>
-            <h2>
-              {pageKey === "store"
-                ? "Danh sách sản phẩm"
-                : "Danh sách nội dung"}
-              {ready && <span className="count-tag">{items.length}</span>}
-            </h2>
-            <p>
-              {local
-                ? "Những bản nháp được lưu trong trình duyệt này."
-                : "Thông tin được tải từ hệ thống của bạn."}
-            </p>
-          </div>
-          <div className="collection-status">
-            <SourceBadge source={source} />
-            <button
-              className="icon-button"
-              disabled={source === "loading"}
-              aria-label="Tải lại danh sách"
-              onClick={onRetry}
-            >
-              <Icon name="refresh" />
-            </button>
-          </div>
+      <div className="list-toolbar">
+        <div className="search-box">
+          <Icon name="search" />
+          <label className="sr-only" htmlFor="content-search">
+            Tìm kiếm {meta.title.toLowerCase()}
+          </label>
+          <input
+            id="content-search"
+            type="search"
+            placeholder={`Tìm ${meta.singular}…`}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            disabled={!ready}
+          />
         </div>
-        <div className="collection-toolbar">
-          <div className="search-box">
-            <Icon name="search" />
-            <label className="sr-only" htmlFor="content-search">
-              Tìm kiếm {meta.title.toLowerCase()}
-            </label>
-            <input
-              id="content-search"
-              type="search"
-              placeholder={`Tìm ${meta.singular}…`}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              disabled={!ready}
-            />
-          </div>
-          {config.fields.some((f) => f.key === "status") && (
-            <label className="status-filter">
-              <span className="sr-only">Lọc trạng thái</span>
-              <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value)}
-                disabled={!ready}
-              >
-                <option value="all">Tất cả trạng thái</option>
-                {config.fields
-                  .find((f) => f.key === "status")
-                  .options.map((s) => (
-                    <option key={s} value={s}>
-                      {optionLabels[s] || s}
-                    </option>
-                  ))}
-              </select>
-            </label>
-          )}
-        </div>
-        {pageKey === "store" && (
-          <div className="category-tabs" role="group" aria-label="Lọc danh mục">
-            {[
-              ["all", "Tất cả sản phẩm"],
-              ["MUSIC", "Âm nhạc"],
-              ["MERCH", "Vật phẩm"],
-            ].map(([key, text]) => (
-              <button
-                key={key}
-                aria-pressed={category === key}
-                className={category === key ? "selected" : ""}
-                onClick={() => setCategory(key)}
-                disabled={!ready}
-              >
-                {text}
-                {ready && (
-                  <span>
-                    {key === "all"
-                      ? items.length
-                      : items.filter((i) => i.category === key).length}
-                  </span>
-                )}
-              </button>
-            ))}
-          </div>
+        {statusField && (
+          <label className="status-filter">
+            <span className="sr-only">Lọc trạng thái</span>
+            <select value={status} onChange={(e) => setStatus(e.target.value)} disabled={!ready}>
+              <option value="all">Tất cả trạng thái</option>
+              {statusField.options.map((s) => (
+                <option key={s} value={s}>
+                  {optionLabels[s] || s}
+                </option>
+              ))}
+            </select>
+          </label>
         )}
+        {pageKey === "store" && (
+          <label className="status-filter">
+            <span className="sr-only">Lọc danh mục</span>
+            <select value={category} onChange={(e) => setCategory(e.target.value)} disabled={!ready}>
+              {[
+                ["all", "Tất cả danh mục"],
+                ["MUSIC", "Âm nhạc"],
+                ["MERCH", "Vật phẩm"],
+              ].map(([key, text]) => (
+                <option key={key} value={key}>
+                  {text}
+                  {ready ? ` (${key === "all" ? items.length : items.filter((i) => i.category === key).length})` : ""}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {!local && (
+          <button
+            type="button"
+            className="icon-button list-refresh"
+            disabled={source === "loading"}
+            aria-label="Tải lại danh sách"
+            onClick={onRetry}
+          >
+            <Icon name="refresh" />
+          </button>
+        )}
+      </div>
+      <section
+        className="panel list-panel"
+        aria-label={`Danh sách ${meta.title.toLowerCase()}`}
+        aria-busy={source === "loading" && !local}
+      >
         {source === "loading" && !local ? (
           <div className="loading-state" role="status">
             <span className="spinner" />
-            <h3>Đang tải nội dung…</h3>
-            <p>Vui lòng chờ trong giây lát.</p>
+            <p>Đang tải {meta.title.toLowerCase()}…</p>
           </div>
         ) : source === "error" && !local ? (
           <div role="alert">
@@ -1322,7 +1352,7 @@ export function CollectionPage({
               title="Chưa tải được nội dung"
               description="Kiểm tra kết nối rồi thử lại. Nội dung đã lưu trên hệ thống không bị thay đổi."
             >
-              <button className="button secondary" onClick={onRetry}>
+              <button type="button" className="button secondary" onClick={onRetry}>
                 <Icon name="refresh" />
                 Thử lại
               </button>
@@ -1346,6 +1376,7 @@ export function CollectionPage({
           >
             {items.length ? (
               <button
+                type="button"
                 className="button secondary"
                 onClick={() => {
                   setQuery("");
@@ -1361,99 +1392,109 @@ export function CollectionPage({
           </EmptyState>
         ) : (
           <>
-            <div className="table-wrap">
-              <table className="content-table">
-                <caption className="sr-only">Danh sách {meta.title}</caption>
-                <thead>
-                  <tr>
-                    {columns.map((c) => (
-                      <th key={c.key} scope="col">
-                        {fieldLabel(pageKey, c.key)}
-                      </th>
+            <table className="list-table">
+              <caption className="sr-only">Danh sách {meta.title}</caption>
+              <thead>
+                <tr>
+                  {columns.map((c) => (
+                    <th key={c.key} scope="col" className={c.key === "price" ? "num" : undefined}>
+                      {fieldLabel(pageKey, c.key)}
+                    </th>
+                  ))}
+                  {!config.readOnly && (
+                    <th scope="col">
+                      <span className="sr-only">Thao tác</span>
+                    </th>
+                  )}
+                </tr>
+              </thead>
+              <tbody>
+                {visible.map((item) => (
+                  <tr
+                    key={item.id}
+                    className={config.readOnly ? undefined : "is-clickable"}
+                    onClick={config.readOnly ? undefined : (event) => {
+                      if (!event.target.closest("button, a, input, select, label")) openEditor(item);
+                    }}
+                  >
+                    {columns.map((c, i) => (
+                      <td
+                        key={c.key}
+                        data-label={fieldLabel(pageKey, c.key)}
+                        className={`c-${c.key}${i === 0 ? " c-main" : ""}${c.key === "price" ? " num" : ""}`}
+                      >
+                        {renderCell(c, item, i)}
+                      </td>
                     ))}
-                    {!config.readOnly && <th scope="col" className="actions-heading">
-                      Thao tác
-                    </th>}
-                  </tr>
-                </thead>
-                <tbody>
-                  {visible.map((item) => (
-                    <tr key={item.id}>
-                      {columns.map((c, i) => (
-                        <td key={c.key} data-label={fieldLabel(pageKey, c.key)}>
-                          {renderCell(c, item, i)}
-                        </td>
-                      ))}
-                      {!config.readOnly && <td className="row-actions" data-label="Thao tác">
+                    {!config.readOnly && (
+                      <td className="list-actions">
                         <button
-                          className="button small-button secondary"
-                          onClick={() => setEditor({ item })}
-                          aria-label={`Chỉnh sửa ${item.title || item.headline || item.email || item.tourName}`}
+                          type="button"
+                          className="button secondary small-button"
+                          onClick={() => openEditor(item)}
+                          aria-label={`Sửa ${nameOf(item)}`}
                         >
-                          <Icon name="edit" size={15} />
                           Sửa
                         </button>
-                        <button
-                          className="icon-button delete-button"
-                          aria-label={`Xóa ${item.title || item.headline || item.email || item.tourName}`}
-                          onClick={() => {
+                        <RowMenu
+                          label={nameOf(item)}
+                          onDelete={() => {
                             setDeleteError("");
                             setDeleting(item);
                           }}
-                        >
-                          <Icon name="trash" size={18} />
-                        </button>
-                      </td>}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <footer className="pagination">
+                        />
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <footer className="list-pager">
               <span>
-                Hiển thị {(currentPage - 1) * 8 + 1}–
-                {Math.min(currentPage * 8, filtered.length)} trong{" "}
-                {filtered.length} nội dung
+                {lastPage > 1
+                  ? `${(currentPage - 1) * 8 + 1}–${Math.min(currentPage * 8, filtered.length)} trong ${filtered.length}`
+                  : `${filtered.length} ${meta.singular}`}
               </span>
-              <div>
-                <button
-                  className="button secondary small-button"
-                  disabled={currentPage === 1}
-                  onClick={() => setPage(currentPage - 1)}
-                >
-                  Trước
-                </button>
-                <span>
-                  Trang {currentPage} / {lastPage}
-                </span>
-                <button
-                  className="button secondary small-button"
-                  disabled={currentPage === lastPage}
-                  onClick={() => setPage(currentPage + 1)}
-                >
-                  Sau
-                </button>
-              </div>
+              {lastPage > 1 && (
+                <div>
+                  <button
+                    type="button"
+                    className="button secondary small-button"
+                    disabled={currentPage === 1}
+                    onClick={() => setPage(currentPage - 1)}
+                  >
+                    Trước
+                  </button>
+                  <span>
+                    Trang {currentPage} / {lastPage}
+                  </span>
+                  <button
+                    type="button"
+                    className="button secondary small-button"
+                    disabled={currentPage === lastPage}
+                    onClick={() => setPage(currentPage + 1)}
+                  >
+                    Sau
+                  </button>
+                </div>
+              )}
             </footer>
           </>
         )}
       </section>
-      <div className="page-tip">
-        <Icon name="help" size={18} />
-        <p>
-          {pageKey === "store"
-            ? "Sau khi lưu, mở cửa hàng và tải lại trang để xem nội dung mới nhất."
-            : config.readOnly ? "Người đăng ký đang chờ xác nhận email. Chưa thể gửi bản tin khi dịch vụ email chưa được cấu hình." : "Dùng tìm kiếm để tìm nhanh nội dung. Chọn Sửa để cập nhật thông tin."}
-          {pageKey === "store" && (
-            <>
-              {" "}
-              <a href={`${publicSite}/store`} target="_blank" rel="noreferrer">
-                Mở cửa hàng <span className="sr-only">(tab mới)</span>↗
-              </a>
-            </>
-          )}
+      {pageKey === "store" && (
+        <p className="list-note muted">
+          Sau khi lưu, mở cửa hàng và tải lại trang để xem nội dung mới nhất.{" "}
+          <a href={`${publicSite}/store`} target="_blank" rel="noreferrer">
+            Mở cửa hàng <span className="sr-only">(tab mới)</span>↗
+          </a>
         </p>
-      </div>
+      )}
+      {config.readOnly && (
+        <p className="list-note muted">
+          Người đăng ký đang chờ xác nhận email. Chưa thể gửi bản tin khi dịch vụ email chưa được cấu hình.
+        </p>
+      )}
       {editor && (
         <Editor
           key={editor.item?.id || "new"}
