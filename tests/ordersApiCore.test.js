@@ -39,6 +39,14 @@ test("actions hit the documented endpoints", async () => {
   assert.deepEqual(calls[2].body, { to: "REFUNDED", note: "Refunded" });
 });
 
+test("changeEmail posts the new address and note, and surfaces the server message", async () => {
+  const { calls, client } = rec(() => ({ data: { queued: true } }));
+  assert.equal((await createOrdersApi(client).changeEmail("a/b", "new@example.com", "typo")).ok, true);
+  assert.deepEqual([calls[0].method, calls[0].url, calls[0].body], ["post", "/admin/orders/a%2Fb/customer-email", { email: "new@example.com", note: "typo" }]);
+  const failing = createOrdersApi({ post: async () => { throw { response: { data: { message: "Email mới trùng email hiện tại." } } }; } });
+  assert.deepEqual(await failing.changeEmail("x", "a@b.co", "note"), { ok: false, message: "Email mới trùng email hiện tại." });
+});
+
 test("uploadPdf rejects non-PDF or oversize files before any request, then PUTs to the signed URL", async () => {
   const { calls, client } = rec(() => ({ data: { name: "abc.pdf", uploadUrl: "https://storage.example/upload?token=t" } }));
   const api = createOrdersApi(client);

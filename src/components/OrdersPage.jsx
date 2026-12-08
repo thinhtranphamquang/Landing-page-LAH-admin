@@ -4,6 +4,8 @@ import { formatVnd, matchLabel, orderStatuses, orderStatusLabel, paymentMethodLa
 import { ordersApi } from "../services/ordersApi.js";
 
 const tone = (status) => (["PAID", "FULFILLED"].includes(status) ? "green" : ["NEEDS_REVIEW", "PAYMENT_INIT_FAILED"].includes(status) ? "amber" : "neutral");
+const EMAIL_PATTERN = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
+const emailStatus = (e) => e.errorCode === "BOUNCED" ? "Bị trả về (địa chỉ không nhận thư)" : e.status === "Sent" ? "Đã gửi" : e.status === "Pending" ? "Đang chờ gửi" : e.status === "Failed" ? "Gửi lỗi" : "Đã huỷ";
 const when = (value) => (value ? new Date(value).toLocaleString("vi-VN") : "—");
 
 function OrderStatus({ status }) {
@@ -15,6 +17,7 @@ function OrderDetail({ orderId, onChanged, showToast }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [resolution, setResolution] = useState({ to: "PAID", note: "" });
+  const [emailChange, setEmailChange] = useState({ email: "", note: "" });
   const load = useCallback(async () => {
     setError("");
     const result = await ordersApi.getOrder(orderId);
@@ -53,14 +56,34 @@ function OrderDetail({ orderId, onChanged, showToast }) {
       </dl>
       <h3>Sản phẩm</h3>
       <ul className="order-lines">{items.map((item) => <li key={item.productId}><span>{item.title} × {item.quantity}</span><strong>{formatVnd(item.lineTotal)}</strong></li>)}</ul>
-      <h3>Giao dịch VietQR</h3>
+      <h3>Giao dịch thanh toán</h3>
       {transactions.length ? <ul className="order-lines">{transactions.map((t) => <li key={t.id}><span>{paymentMethodLabel(t.provider)} · {matchLabel(t.matchResult)} · {t.referenceNumber} · {when(t.transactionTime || t.receivedAt)}{t.source === "RECONCILE" ? " · đối soát" : ""}</span><strong>{formatVnd(t.amount)}</strong></li>)}</ul> : <p className="muted">Chưa nhận giao dịch nào.</p>}
       <h3>Email giao hàng</h3>
-      {emails.length ? <ul className="order-lines">{emails.map((e) => <li key={e.id}><span>{e.status === "Sent" ? "Đã gửi" : e.status === "Pending" ? "Đang chờ gửi" : e.status === "Failed" ? "Gửi lỗi" : "Đã huỷ"}{e.errorCode ? ` · ${e.errorCode}` : ""} · {e.attempts} lần thử</span><span>{when(e.sentAt || e.createdAt)}</span></li>)}</ul> : <p className="muted">Chưa có email.</p>}
+      {emails.length ? <ul className="order-lines">{emails.map((e) => <li key={e.id}><span>{emailStatus(e)}{e.errorCode && e.errorCode !== "BOUNCED" ? ` · ${e.errorCode}` : ""} · {e.attempts} lần thử</span><span>{when(e.sentAt || e.createdAt)}</span></li>)}</ul> : <p className="muted">Chưa có email.</p>}
       <div className="video-upload-actions">
         {["PENDING_PAYMENT", "EXPIRED"].includes(order.status) && <button type="button" className="button secondary" disabled={busy} onClick={() => act(() => ordersApi.reconcile(order.id), "Đã kiểm tra lại với VietQR.")}>Kiểm tra lại với VietQR</button>}
         {paid && <button type="button" className="button secondary" disabled={busy} onClick={() => act(() => ordersApi.resendEmail(order.id), "Đã xếp lịch gửi lại email.")}>Gửi lại email giao hàng</button>}
       </div>
+      {paid && (
+        <form className="form-section order-resolve" onSubmit={(e) => {
+          e.preventDefault();
+          const email = emailChange.email.trim();
+          if (!window.confirm(`Đổi email nhận hàng thành ${email} và gửi lại link tải? Link cũ sẽ hết hiệu lực.`)) return;
+          void act(() => ordersApi.changeEmail(order.id, email, emailChange.note.trim()), "Đã đổi email và xếp lịch gửi lại.").then(() => setEmailChange({ email: "", note: "" }));
+        }}>
+          <h3>Đổi email nhận hàng</h3>
+          <p className="muted">Dùng khi khách gõ nhầm email hoặc email bị trả về. Link tải đã gửi tới địa chỉ cũ sẽ bị vô hiệu, rồi email giao hàng mới được gửi tới địa chỉ mới.</p>
+          <div className="field">
+            <label htmlFor="change-email">Email mới</label>
+            <input id="change-email" type="email" maxLength={254} autoComplete="off" value={emailChange.email} disabled={busy} onChange={(e) => setEmailChange((c) => ({ ...c, email: e.target.value }))} />
+          </div>
+          <div className="field">
+            <label htmlFor="change-email-note">Ghi chú (bắt buộc, ví dụ: khách xác nhận qua điện thoại)</label>
+            <input id="change-email-note" maxLength={300} value={emailChange.note} disabled={busy} onChange={(e) => setEmailChange((c) => ({ ...c, note: e.target.value }))} />
+          </div>
+          <button type="submit" className="button secondary" disabled={busy || !EMAIL_PATTERN.test(emailChange.email.trim()) || emailChange.note.trim().length < 3}>Đổi email và gửi lại</button>
+        </form>
+      )}
       {order.status === "NEEDS_REVIEW" && (
         <form className="form-section order-resolve" onSubmit={(e) => { e.preventDefault(); void act(() => ordersApi.resolve(order.id, resolution.to, resolution.note.trim()), "Đã cập nhật đơn."); }}>
           <h3>Xử lý đơn cần kiểm tra</h3>
@@ -105,7 +128,7 @@ export function OrdersPage({ showToast }) {
   const refresh = () => setReload((n) => n + 1);
   return (
     <>
-      <PageHeader title="Đơn hàng" description="Theo dõi đơn VietQR, đối soát thanh toán và gửi lại email giao sản phẩm số." />
+      <PageHeader title="Đơn hàng" description="Theo dõi đơn hàng, đối soát thanh toán và gửi lại email giao sản phẩm số." />
       <section className="panel collection-panel" aria-label="Danh sách đơn hàng">
         <div className="collection-heading">
           <div><h2>Danh sách đơn{state.ok && <span className="count-tag">{state.items.length}{state.hasMore ? "+" : ""}</span>}</h2><p>Mới nhất ở trên. Đơn “Cần kiểm tra” cần đối chiếu sao kê.</p></div>
