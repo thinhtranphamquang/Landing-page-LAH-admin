@@ -101,3 +101,27 @@ export function mutationMessage(result, action = "save") {
     ? "Chưa thể xác nhận việc xóa. Hãy tải lại danh sách trước khi thử lại."
     : "Chưa thể xác nhận đã lưu. Nội dung nhập vẫn được giữ; hãy kiểm tra kết nối và thử lại.";
 }
+
+const VN_TIME_PARTS = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Ho_Chi_Minh",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
+});
+
+// Ngày giờ theo giờ Việt Nam, ngày trước giờ: "04/12/2026 13:32".
+// short: bỏ năm khi cùng năm với `now` ("04/12 13:32"); seconds: thêm giây.
+export function formatDateTime(value, { short = false, seconds = false, now = new Date() } = {}) {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  const parts = (d) => Object.fromEntries(VN_TIME_PARTS.formatToParts(d).map((p) => [p.type, p.value]));
+  const p = parts(date);
+  const sameYear = p.year === parts(now).year;
+  const day = short && sameYear ? `${p.day}/${p.month}` : `${p.day}/${p.month}/${p.year}`;
+  return `${day} ${p.hour}:${p.minute}${seconds ? `:${p.second}` : ""}`;
+}

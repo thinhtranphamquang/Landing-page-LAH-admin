@@ -59,6 +59,8 @@ const iconPaths = {
   lock: "M5 10h14v11H5z M8 10V6a4 4 0 0 1 8 0v4",
   chevron: "m9 5 7 7-7 7",
   chevronDown: "m6 9 6 6 6-6",
+  back: "m15 5-7 7 7 7",
+  copy: "M9 9h11v11H9z M15 9V4H4v11h5",
 };
 export function Icon({ name, size = 20 }) {
   return (
