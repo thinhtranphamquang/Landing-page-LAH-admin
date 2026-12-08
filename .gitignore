@@ -11,3 +11,5 @@ yarn-error.log*
 output/playwright/
 .vercel
 .env*
+
+output/redesign-mockup/

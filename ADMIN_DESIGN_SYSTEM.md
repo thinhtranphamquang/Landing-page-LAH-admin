@@ -1,6 +1,6 @@
 # LAH Admin — giao diện cho người quản lý nội dung
 
-Cập nhật trạng thái 08/11/2026; thiết kế được duyệt 06/11 giữ nguyên. Áp dụng cho Admin React/Vite, CSS thủ công. Không thay đổi thiết kế Public FE. Hiện trạng liên repo: [bàn giao](docs/PROJECT_HANDOFF.md).
+Từ 09/12/2026 thiết kế được thay bằng **redesign hướng A** — nguồn chuẩn là [spec redesign](docs/superpowers/specs/2026-12-08-admin-redesign-design.md) (token màu/chữ/bo góc/chuyển động). Bảng "Quy tắc giao diện" bên dưới là bản 06/11; phần màu/chữ đã bị spec thay thế, các quy tắc hành vi (form, dialog, trạng thái, accessibility, dữ liệu trung thực) vẫn áp dụng. Áp dụng cho Admin React/Vite, CSS thủ công. Không thay đổi thiết kế Public FE. Hiện trạng liên repo: [bàn giao](docs/PROJECT_HANDOFF.md).
 
 ## Mục tiêu
 
@@ -17,8 +17,8 @@ Người không chuyên kỹ thuật tìm được công việc cần làm, hi�
 
 | Hạng mục | Quy tắc |
 | --- | --- |
-| Màu | Ink `#202020`, canvas `#F5F6F3`, white `#FFFFFF`, lime `#E4FF9C`, forest `#2F4F38` |
-| Chữ | Raleway hỗ trợ tiếng Việt; heading theo câu, không giãn từng ký tự; nội dung chính/nhãn khoảng 13–16px |
+| Màu | Theo spec redesign: ink `#141413`, canvas `#FAF9F5`, sand `#F0EEE6`, surface `#FFFFFF`, xanh LAH `#648743`, cam đất `#D97757` (bộ đếm cần xử lý) |
+| Chữ | Be Vietnam Pro (giao diện), Source Serif 4 (H1, tiêu đề panel), IBM Plex Mono (mã đơn/giao dịch), Raleway chỉ cho logo; 5 cỡ 13/15/19/20/32px, không chữ < 13px, không VIẾT HOA giãn chữ |
 | Điều hướng | Sidebar có icon SVG và nhãn đầy đủ, chia theo Nội dung website / Cửa hàng / Quản trị; mobile dùng dialog menu |
 | Hành động | Nút chính màu tối; lưu có trạng thái chờ; xóa có xác nhận nêu tên nội dung; vùng bấm chính tối thiểu 44px |
 | Danh sách | Search không dấu, trạng thái/danh mục đúng contract, 8 mục mỗi trang; bảng đổi thành card trên mobile |
@@ -38,7 +38,7 @@ Home/Gallery/Profile còn local draft. News/Music/Video đã có protected CMS s
 - `src/App.jsx`: auth/session, tải dữ liệu, routing và cảnh báo rời trang chưa lưu.
 - `src/components/AdminUI.jsx`: shell, login, dashboard, danh sách, biểu mẫu, profile, hướng dẫn.
 - `src/data/adminUi.js`: nhãn tiếng Việt và hint; `src/utils/adminPresentation.js`: tìm kiếm, validation, URL preview, thông báo lỗi.
-- `src/styles/workspace.css`: style hiện hành. CSS cũ được giữ ở `global.css` nhưng không còn import.
+- `src/styles/workspace.css`: style hiện hành; token ở `:root`, khối "Redesign giai đoạn 1" cuối file ghi đè style cũ cho tới khi các giai đoạn sau gộp vào component. `global.css` cũ đã xoá 09/12/2026.
 - `VITE_PUBLIC_SITE_URL`: URL Public FE cho link/ảnh tương đối; cấu hình đúng trước staging/production.
 - Baseline thiết kế 04/11: build và 22 tests đạt. Browser QA: desktop/mobile 375/768/1024/1440px; Supabase session thật + DB local; create/edit/reload/delete, Public phản ánh dữ liệu, giữ draft khi 503, empty/error/retry, modal focus, signed-out gate và local draft CRUD. Bộ video 07/11: 35 tests + build; xem handoff cho phạm vi fixture và phần chưa nghiệm thu cloud.
 - Artifact QA trong `output/playwright/` được ignore. Đây là kiểm tra local, chưa phải nghiệm thu staging/production hoặc usability test với người nhận bàn giao thực tế.
