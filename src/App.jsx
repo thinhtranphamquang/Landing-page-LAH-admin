@@ -217,7 +217,7 @@ export default function App() {
     window.setTimeout(
       () =>
         document
-          .querySelector(".page-header h1")
+          .querySelector(".topbar-title")
           ?.focus({ preventScroll: true }),
       0,
     );

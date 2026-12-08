@@ -58,6 +58,7 @@ const iconPaths = {
   info: "M12 11v6 M12 7h.01 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0",
   lock: "M5 10h14v11H5z M8 10V6a4 4 0 0 1 8 0v4",
   chevron: "m9 5 7 7-7 7",
+  chevronDown: "m6 9 6 6 6-6",
 };
 export function Icon({ name, size = 20 }) {
   return (
@@ -150,15 +151,14 @@ function Modal({ title, children, onClose, className = "", busy = false }) {
     </dialog>
   );
 }
-export function PageHeader({ title, description, children }) {
+// Tiêu đề trang (H1) nằm ở topbar; PageHeader chỉ còn mô tả ngắn và hành động của trang.
+export function PageHeader({ description, children }) {
+  if (!description && !children) return null;
   return (
-    <header className="page-header">
-      <div>
-        <h1 tabIndex={-1}>{title}</h1>
-        {description && <p>{description}</p>}
-      </div>
+    <div className="page-header">
+      {description && <p>{description}</p>}
       {children && <div className="page-actions">{children}</div>}
-    </header>
+    </div>
   );
 }
 export function StatusPill({ status }) {
@@ -235,16 +235,109 @@ function Brand({ light = false }) {
       <span className="brand-mark">
         lah<span>.</span>
       </span>
-      <div>
-        Không gian
-        <br />
-        <strong>quản lý</strong>
-      </div>
+      {light && (
+        <div>
+          Không gian
+          <br />
+          <strong>quản lý</strong>
+        </div>
+      )}
     </div>
   );
 }
+
+// Đếm đơn "Cần kiểm tra" cho nav. Lỗi tải hoặc 0 thì không hiện gì (không giả số 0).
+function useNeedsReviewCount(activePage) {
+  const [count, setCount] = useState(null);
+  useEffect(() => {
+    let active = true;
+    ordersApi.listOrders({ status: "NEEDS_REVIEW" }).then((result) => {
+      if (!active) return;
+      setCount(result.ok && result.items.length ? `${result.items.length}${result.hasMore ? "+" : ""}` : null);
+    });
+    return () => {
+      active = false;
+    };
+  }, [activePage]);
+  return count;
+}
+
+function AccountMenu({ user, onNavigate, onLogout }) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef(null);
+  const buttonRef = useRef(null);
+  const menuId = useId();
+  const email = user?.email || "Quản trị viên";
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (event) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        buttonRef.current?.focus();
+      }
+    };
+    const onPointer = (event) => {
+      if (!wrapRef.current?.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
+  }, [open]);
+  return (
+    <div className="account" ref={wrapRef}>
+      <button
+        ref={buttonRef}
+        type="button"
+        className="account-button"
+        aria-haspopup="true"
+        aria-expanded={open}
+        aria-controls={menuId}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <span className="account-initial" aria-hidden="true">
+          {email.charAt(0).toUpperCase()}
+        </span>
+        <Icon name="chevronDown" size={16} />
+        <span className="sr-only">Tài khoản</span>
+      </button>
+      {open && (
+        <div className="account-menu" id={menuId}>
+          <p>
+            <span>Đăng nhập với</span>
+            <strong>{email}</strong>
+          </p>
+          <a
+            href={pageHref("settings")}
+            onClick={(event) => {
+              setOpen(false);
+              onNavigate(event, pageHref("settings"));
+            }}
+          >
+            <Icon name="help" size={18} />
+            Hướng dẫn
+          </a>
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              onLogout();
+            }}
+          >
+            <Icon name="logout" size={18} />
+            Đăng xuất
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function AppShell({ activePage, onNavigate, onLogout, user, children }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const needsReview = useNeedsReviewCount(activePage);
   useEffect(() => {
     setMobileOpen(false);
     document.title = `${pages[activePage]?.title || "Quản lý"} · LAH`;
@@ -264,8 +357,8 @@ export function AppShell({ activePage, onNavigate, onLogout, user, children }) {
       </a>
       <nav aria-label="Điều hướng quản lý">
         {navigation.map((group) => (
-          <div className="nav-group" key={group.label}>
-            <p>{group.label}</p>
+          <div className="nav-group" key={group.label || group.items[0]}>
+            {group.label && <p>{group.label}</p>}
             {group.items.map((key) => (
               <a
                 key={key}
@@ -279,33 +372,17 @@ export function AppShell({ activePage, onNavigate, onLogout, user, children }) {
               >
                 <Icon name={pages[key].icon} />
                 <span>{pages[key].title}</span>
-                {activePage === key && <span className="nav-active-dot" />}
+                {key === "orders" && needsReview && (
+                  <span className="nav-count">
+                    {needsReview}
+                    <span className="sr-only"> đơn cần kiểm tra</span>
+                  </span>
+                )}
               </a>
             ))}
           </div>
         ))}
       </nav>
-      <div className="sidebar-bottom">
-        <a
-          className="sidebar-help"
-          href="/admin/settings"
-          onClick={(e) => {
-            onNavigate(e, "/admin/settings");
-            close?.();
-          }}
-        >
-          <Icon name="help" />
-          <span>
-            <strong>Mới bắt đầu?</strong>
-            <small>Xem hướng dẫn sử dụng</small>
-          </span>
-          <Icon name="chevron" size={16} />
-        </a>
-        <button className="logout-button" onClick={onLogout}>
-          <Icon name="logout" />
-          Đăng xuất
-        </button>
-      </div>
     </>
   );
   return (
@@ -333,11 +410,9 @@ export function AppShell({ activePage, onNavigate, onLogout, user, children }) {
           >
             <Icon name="menu" />
           </button>
-          <div className="breadcrumb">
-            <span>Không gian quản lý</span>
-            <Icon name="chevron" size={14} />
-            <strong>{pages[activePage]?.title}</strong>
-          </div>
+          <h1 className="topbar-title" tabIndex={-1}>
+            {pages[activePage]?.title}
+          </h1>
           <div className="topbar-right">
             <a
               className="website-link"
@@ -345,21 +420,15 @@ export function AppShell({ activePage, onNavigate, onLogout, user, children }) {
               target="_blank"
               rel="noreferrer"
             >
-              Xem website
+              <span className="website-link-label">Xem website</span>
               <Icon name="external" size={16} />
               <span className="sr-only"> (tab mới)</span>
             </a>
-            <span className="avatar" title={user?.email || "Quản trị viên"}>
-              LAH
-            </span>
+            <AccountMenu user={user} onNavigate={onNavigate} onLogout={onLogout} />
           </div>
         </header>
         <main id="main-content" className="workspace" tabIndex={-1}>
           {children}
-          <footer className="workspace-footer">
-            <span>LAH · Không gian quản lý</span>
-            <span>Nội dung tốt bắt đầu từ những điều nhỏ.</span>
-          </footer>
         </main>
       </div>
     </div>

@@ -69,18 +69,17 @@ export const pages = {
     add: "Thêm liên hệ",
   },
   settings: {
-    title: "Cài đặt & hướng dẫn",
-    icon: "settings",
+    title: "Hướng dẫn",
+    icon: "help",
     description: "Thông tin tài khoản và hướng dẫn quản lý website.",
   },
 };
 
+// Menu chỉ hiện module đang dùng thật trên website. Trang chủ, Lịch diễn, Thư viện ảnh,
+// Hồ sơ nghệ sĩ (local draft / ẩn trên website) bỏ khỏi menu từ 09/12/2026 nhưng route vẫn giữ.
 export const navigation = [
-  { label: "Không gian làm việc", items: ["dashboard"] },
-  {
-    label: "Nội dung website",
-    items: ["home", "news", "music", "video", "tour", "gallery", "profile"],
-  },
+  { label: "", items: ["dashboard"] },
+  { label: "Nội dung", items: ["news", "music", "video"] },
   { label: "Cửa hàng", items: ["store", "orders"] },
   { label: "Quản trị", items: ["newsletter", "settings"] },
 ];
