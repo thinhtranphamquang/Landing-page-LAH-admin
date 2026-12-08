@@ -21,6 +21,7 @@ import {
 } from "../services/adminApi";
 import {
   filterItems,
+  formatDateTime,
   mutationMessage,
   safeLink,
   validateDraft,
@@ -54,8 +55,8 @@ const iconPaths = {
   menu: "M4 6h16 M4 12h16 M4 18h16",
   edit: "m4 16 12-12 4 4L8 20H4Z m9-9 4 4",
   trash: "M3 6h18 M9 6V3h6v3 M5 6l1 15h12l1-15 M10 10v7 M14 10v7",
-  refresh:
-    "M20 7v5h-5 M4 17v-5h5 M5 7a8 8 0 0 1 13-2l2 3 M4 16l2 3a8 8 0 0 0 13-2",
+  // Mũi tên vòng một chiều: dễ nhận ra là "tải lại" hơn cặp mũi tên đối nhau cũ.
+  refresh: "M20 12a8 8 0 1 1-2.34-5.66 M20 4v5h-5",
   info: "M12 11v6 M12 7h.01 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0",
   lock: "M5 10h14v11H5z M8 10V6a4 4 0 0 1 8 0v4",
   chevron: "m9 5 7 7-7 7",
@@ -226,30 +227,14 @@ function RowMenu({ label, onDelete }) {
   );
 }
 export function StatusPill({ status }) {
-  const tone = ["Live", "Published"].includes(status)
+  const tone = ["Live", "Published", "Active"].includes(status)
     ? "green"
-    : ["Pre-order", "Scheduled", "Draft"].includes(status)
+    : ["Pre-order", "Scheduled", "Draft", "Pending"].includes(status)
       ? "amber"
       : "neutral";
   return (
     <span className={`badge ${tone}`}>
       {optionLabels[status] || status}
-    </span>
-  );
-}
-function SourceBadge({ source }) {
-  return (
-    <span
-      className={`badge ${source === "api" ? "green" : source === "fallback" ? "amber" : "neutral"}`}
-    >
-      <span className="status-dot" />
-      {source === "api"
-        ? "Đã kết nối"
-        : source === "fallback"
-          ? "Bản nháp trên máy"
-          : source === "error"
-            ? "Chưa tải được"
-            : "Đang tải"}
     </span>
   );
 }
@@ -520,231 +505,173 @@ export function LoginPage({ onLogin }) {
   };
   return (
     <main className="login-page">
-      <section className="login-story">
-        <Brand light />
-        <div className="login-story-copy">
-          <span className="eyebrow">PHÍA SAU MỖI CÂU CHUYỆN</span>
-          <h1>
-            Một nơi để
-            <br />
-            chăm chút
-            <br />
-            <em>mọi điều về LAH.</em>
-          </h1>
-          <p>
-            Nội dung, âm nhạc và cửa hàng.
-            <br />
-            Gọn gàng hơn. Dễ quản lý hơn.
-          </p>
-          <div className="record-art" aria-hidden="true">
-            <div />
-            <span>LAH</span>
+      <div className="login-card">
+        <Brand />
+        <h1>Đăng nhập quản lý</h1>
+        <p className="muted">Dùng tài khoản đã được cấp quyền quản trị.</p>
+        <form onSubmit={submit} className="admin-form login-form">
+          <div className="field">
+            <label htmlFor="login-email">Email</label>
+            <input
+              id="login-email"
+              type="email"
+              required
+              autoComplete="username"
+              value={values.email}
+              onChange={(e) => setValues({ ...values, email: e.target.value })}
+              placeholder="Email của bạn"
+            />
           </div>
-        </div>
-        <small>LAH · Official workspace</small>
-      </section>
-      <section className="login-form-panel">
-        <div className="login-form-wrap">
-          <span className="icon-tile">
-            <Icon name="lock" size={24} />
-          </span>
-          <p className="eyebrow">CHÀO MỪNG TRỞ LẠI</p>
-          <h2>Đăng nhập quản lý</h2>
-          <p className="muted">
-            Sử dụng tài khoản đã được cấp quyền để tiếp tục.
-          </p>
-          <form onSubmit={submit} className="admin-form">
-            <label htmlFor="login-email">
-              Email
+          <div className="field">
+            <label htmlFor="login-password">Mật khẩu</label>
+            <div className="password-input">
               <input
-                id="login-email"
-                type="email"
+                id="login-password"
+                type={visible ? "text" : "password"}
                 required
-                autoComplete="username"
-                value={values.email}
-                onChange={(e) =>
-                  setValues({ ...values, email: e.target.value })
-                }
-                placeholder="Email của bạn"
+                autoComplete="current-password"
+                value={values.password}
+                onChange={(e) => setValues({ ...values, password: e.target.value })}
               />
-            </label>
-            <label htmlFor="login-password">
-              Mật khẩu
-              <div className="password-input">
-                <input
-                  id="login-password"
-                  type={visible ? "text" : "password"}
-                  required
-                  autoComplete="current-password"
-                  value={values.password}
-                  onChange={(e) =>
-                    setValues({ ...values, password: e.target.value })
-                  }
-                />
-                <button
-                  type="button"
-                  aria-label={visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
-                  aria-pressed={visible}
-                  onClick={() => setVisible(!visible)}
-                >
-                  {visible ? "Ẩn" : "Hiện"}
-                </button>
-              </div>
-            </label>
-            {error && (
-              <p className="form-error" role="alert">
-                {error}
-              </p>
-            )}
-            <button className="button primary login-submit" disabled={busy}>
-              {busy ? "Đang đăng nhập…" : "Đăng nhập"}
-              <Icon name="arrow" />
-            </button>
-          </form>
-          <div className="login-help">
-            <Icon name="help" />
-            <p>
-              Chưa có tài khoản hoặc quên mật khẩu?
-              <br />
-              Liên hệ người quản lý website để được hỗ trợ.
-            </p>
+              <button
+                type="button"
+                aria-label={visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                aria-pressed={visible}
+                onClick={() => setVisible(!visible)}
+              >
+                {visible ? "Ẩn" : "Hiện"}
+              </button>
+            </div>
           </div>
-          <a href={publicSite} className="text-link">
-            Trở về website LAH
-            <Icon name="external" size={15} />
-          </a>
-        </div>
-      </section>
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
+          <button className="button primary login-submit" disabled={busy}>
+            {busy ? "Đang đăng nhập…" : "Đăng nhập"}
+          </button>
+        </form>
+        <p className="login-help">
+          Chưa có tài khoản hoặc quên mật khẩu? Liên hệ người quản lý website.
+        </p>
+      </div>
+      <a href={publicSite} className="login-back">
+        Trở về website LAH
+      </a>
     </main>
   );
 }
+// Tổng quan: "Cần xử lý" (lấy từ API đơn hàng/file) + tình trạng từng mục nội dung. Lỗi tải ghi rõ, không hiện 0.
+function useAttention() {
+  const [state, setState] = useState(null);
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      ordersApi.listOrders({ status: "NEEDS_REVIEW" }),
+      ordersApi.listUnmatched(),
+      ordersApi.listProductFiles(),
+    ]).then(([review, unmatched, files]) => {
+      if (active) setState({ review, unmatched, files });
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+  return state;
+}
+const lowerFirst = (text) => text.charAt(0).toLowerCase() + text.slice(1);
 export function DashboardPage({ content, loadStates, onNavigate }) {
+  const attention = useAttention();
+  const link = (key) => ({ href: pageHref(key), onClick: (e) => onNavigate(e, pageHref(key)) });
+  const storeReady = loadStates.store?.source === "api";
+  const rows = attention
+    ? [
+        attention.review.ok
+          ? { key: "review", count: attention.review.items.length, more: attention.review.hasMore, text: "đơn cần kiểm tra", page: "orders" }
+          : { key: "review", failed: "Không tải được số đơn cần kiểm tra.", page: "orders" },
+        attention.unmatched.ok
+          ? { key: "unmatched", count: attention.unmatched.items.length, text: "giao dịch chưa khớp đơn", page: "orders" }
+          : { key: "unmatched", failed: "Không tải được giao dịch chưa khớp.", page: "orders" },
+        attention.files.ok && storeReady
+          ? {
+              key: "pdf",
+              count: (content.store || []).filter((p) => p.deliveryType !== "PHYSICAL" && !attention.files.productIds.has(p.id)).length,
+              text: "sản phẩm số thiếu file PDF",
+              page: "store",
+            }
+          : loadStates.store?.source === "loading" || !loadStates.store
+            ? null
+            : { key: "pdf", failed: "Không kiểm tra được file PDF của sản phẩm.", page: "store" },
+      ].filter(Boolean)
+    : [];
+  const visibleRows = rows.filter((row) => row.failed || row.count > 0);
+  const summary = (key) => {
+    const source = loadStates[key]?.source;
+    if (!source || source === "loading") return "Đang tải…";
+    if (source === "error") return "Không tải được";
+    const items = content[key] || [];
+    if (!items.length) return "Chưa có nội dung";
+    const counts = items.reduce((acc, item) => ({ ...acc, [item.status]: (acc[item.status] || 0) + 1 }), {});
+    return Object.entries(counts)
+      .map(([status, n]) => `${n} ${lowerFirst(optionLabels[status] || status || "chưa đặt trạng thái")}`)
+      .join(", ");
+  };
   return (
     <>
-      <PageHeader
-        title="Chào bạn, cùng chăm chút LAH."
-        description="Mọi nội dung cần quản lý, tập trung trong một không gian."
-      />
-      <section className="welcome-banner">
-        <div>
-          <span className="eyebrow">KHÔNG GIAN CỦA BẠN</span>
-          <h2>Sẵn sàng cho câu chuyện tiếp theo?</h2>
-          <p>Bắt đầu từ sản phẩm, bài viết hoặc bản phát hành mới.</p>
-          <a
-            className="button primary"
-            href="/admin/store"
-            onClick={(e) => onNavigate(e, "/admin/store")}
-          >
-            Quản lý sản phẩm
-            <Icon name="arrow" size={18} />
-          </a>
-        </div>
-        <div className="welcome-art" aria-hidden="true">
-          <span className="art-orbit" />
-          <div className="record-art">
-            <div />
-            <span>LAH</span>
-          </div>
-          <span className="art-label">MADE OF MUSIC.</span>
-        </div>
-      </section>
-      <section className="quick-grid" aria-label="Truy cập nhanh">
-        {[
-          [
-            "store",
-            "Chăm chút cửa hàng",
-            "Thêm sản phẩm, chỉnh giá và tình trạng bán.",
-          ],
-          ["news", "Kể một câu chuyện", "Chuẩn bị bài viết và tin tức mới."],
-          [
-            "music",
-            "Chia sẻ âm nhạc",
-            "Quản lý các bản phát hành của nghệ sĩ.",
-          ],
-        ].map(([key, title, text]) => (
-          <a
-            className="quick-card"
-            key={key}
-            href={pageHref(key)}
-            onClick={(e) => onNavigate(e, pageHref(key))}
-          >
-            <span className="icon-tile">
-              <Icon name={pages[key].icon} />
-            </span>
-            <Icon name="arrow" />
-            <h3>{title}</h3>
-            <p>{text}</p>
-          </a>
-        ))}
-      </section>
-      <div className="dashboard-columns">
-        <section className="panel">
-          <header className="panel-header">
-            <div>
-              <h2>Nội dung website</h2>
-              <p>Chọn một mục để bắt đầu quản lý.</p>
-            </div>
-            <span className="subtle-tag">
-              {Object.keys(moduleConfigs).length} mục
-            </span>
+      <PageHeader description="Việc cần xử lý và tình trạng nội dung trên website." />
+      <div className="overview-grid">
+        <section className="panel overview-panel" aria-labelledby="attention-heading">
+          <header className="overview-head">
+            <h2 id="attention-heading">Cần xử lý</h2>
           </header>
-          <div className="module-overview">
-            {[
-              "store",
-              "news",
-              "music",
-              "video",
-              "home",
-              "tour",
-              "gallery",
-              "newsletter",
-            ].map((key) => (
-              <a
-                key={key}
-                href={pageHref(key)}
-                onClick={(e) => onNavigate(e, pageHref(key))}
-              >
-                <span className="icon-tile small">
-                  <Icon name={pages[key].icon} />
-                </span>
-                <div className="overview-label">
-                  <strong>{pages[key].title}</strong>
-                  <small>
-                    {loadStates[key]?.source === "api"
-                      ? `${content[key].length} nội dung trên hệ thống`
-                      : !getAdminEndpoint(key)
-                        ? `${content[key].length} bản nháp trên máy này`
-                        : "Mở mục để kiểm tra nội dung"}
-                  </small>
-                </div>
-                <SourceBadge source={loadStates[key]?.source} />
-                <Icon name="chevron" size={16} />
-              </a>
-            ))}
-          </div>
+          {!attention ? (
+            <p className="overview-empty muted" role="status">Đang kiểm tra…</p>
+          ) : visibleRows.length === 0 ? (
+            <p className="overview-empty">Không có việc cần xử lý.</p>
+          ) : (
+            <ul className="overview-list">
+              {visibleRows.map((row) => (
+                <li key={row.key}>
+                  <a {...link(row.page)} className={row.failed ? "is-failed" : undefined}>
+                    {row.failed ? (
+                      <span>{row.failed}</span>
+                    ) : (
+                      <span>
+                        <strong className="overview-count">{row.count}{row.more ? "+" : ""}</strong> {row.text}
+                      </span>
+                    )}
+                    <span className="overview-go">
+                      {pages[row.page].title}
+                      <Icon name="chevron" size={16} />
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
-        <aside className="guide-panel">
-          <span className="icon-tile">
-            <Icon name="help" />
-          </span>
-          <h2>Bắt đầu trong 3 bước</h2>
-          <p className="muted">
-            Không cần kiến thức kỹ thuật. Làm từng bước, theo cách của bạn.
-          </p>
-          <GuideSteps />
-          <a
-            className="text-link"
-            href="/admin/settings"
-            onClick={(e) => onNavigate(e, "/admin/settings")}
-          >
-            Xem hướng dẫn chi tiết
-            <Icon name="arrow" size={17} />
-          </a>
-          <div className="guide-note">
-            <Icon name="info" />
-            <p>Bản nháp trên máy này chưa xuất hiện trên website.</p>
-          </div>
-        </aside>
+        <section className="panel overview-panel" aria-labelledby="modules-heading">
+          <header className="overview-head">
+            <h2 id="modules-heading">Nội dung website</h2>
+          </header>
+          <ul className="overview-list">
+            {["news", "music", "video", "store"].map((key) => (
+              <li key={key}>
+                <a {...link(key)}>
+                  <span className="overview-module">
+                    <Icon name={pages[key].icon} size={18} />
+                    <span>
+                      <strong>{pages[key].title}</strong>
+                      <small className={loadStates[key]?.source === "error" ? "is-failed" : undefined}>{summary(key)}</small>
+                    </span>
+                  </span>
+                  <Icon name="chevron" size={16} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
     </>
   );
@@ -1264,6 +1191,7 @@ export function CollectionPage({
           {value || "—"}
         </span>
       );
+    if (column.key === "createdAt") return <span title={formatDateTime(value, { seconds: true })}>{formatDateTime(value)}</span>;
     if (column.key === "date" && /^\d{4}\.\d{2}\.\d{2}$/.test(value || ""))
       return value.split(".").reverse().join("/");
     return optionLabels[value] || value || "—";
@@ -1326,12 +1254,12 @@ export function CollectionPage({
         {!local && (
           <button
             type="button"
-            className="icon-button list-refresh"
+            className={`button secondary list-refresh${source === "loading" ? " is-loading" : ""}`}
             disabled={source === "loading"}
-            aria-label="Tải lại danh sách"
             onClick={onRetry}
           >
-            <Icon name="refresh" />
+            <Icon name="refresh" size={18} />
+            Tải lại
           </button>
         )}
       </div>
@@ -1350,7 +1278,7 @@ export function CollectionPage({
             <EmptyState
               icon="info"
               title="Chưa tải được nội dung"
-              description="Kiểm tra kết nối rồi thử lại. Nội dung đã lưu trên hệ thống không bị thay đổi."
+              description={`${loadState?.message || "Kiểm tra kết nối rồi thử lại."} Nội dung đã lưu trên hệ thống không bị thay đổi.`}
             >
               <button type="button" className="button secondary" onClick={onRetry}>
                 <Icon name="refresh" />
@@ -1488,11 +1416,6 @@ export function CollectionPage({
           <a href={`${publicSite}/store`} target="_blank" rel="noreferrer">
             Mở cửa hàng <span className="sr-only">(tab mới)</span>↗
           </a>
-        </p>
-      )}
-      {config.readOnly && (
-        <p className="list-note muted">
-          Người đăng ký đang chờ xác nhận email. Chưa thể gửi bản tin khi dịch vụ email chưa được cấu hình.
         </p>
       )}
       {editor && (
@@ -1680,79 +1603,53 @@ export function ProfilePage({ showToast, onDirtyChange }) {
 export function SettingsPage({ user, onLogout }) {
   return (
     <>
-      <PageHeader
-        title={pages.settings.title}
-        description={pages.settings.description}
-      />
-      <div className="settings-grid">
-        <section className="panel">
-          <header className="panel-header">
-            <h2>Tài khoản của bạn</h2>
-            <span className="badge green">
-              <Icon name="check" size={14} />
-              Quản trị viên
-            </span>
-          </header>
-          <div className="settings-content">
-            <label>
-              Email đăng nhập
-              <strong>{user?.email || "Tài khoản quản trị đã xác minh"}</strong>
-            </label>
-            <p>
-              Để thay đổi mật khẩu hoặc cấp quyền cho người khác, liên hệ người
-              quản lý tài khoản website.
-            </p>
-            <button className="button secondary" onClick={onLogout}>
-              <Icon name="logout" size={17} />
-              Đăng xuất khỏi thiết bị này
-            </button>
-          </div>
+      <PageHeader description={pages.settings.description} />
+      <div className="guide-page">
+        <section className="panel guide-account" aria-labelledby="account-heading">
+          <h2 id="account-heading">Tài khoản</h2>
+          <p>
+            Đăng nhập với <strong>{user?.email || "tài khoản quản trị đã xác minh"}</strong>{" "}
+            <span className="badge green">Quản trị viên</span>
+          </p>
+          <p className="muted">
+            Để đổi mật khẩu hoặc cấp quyền cho người khác, liên hệ người quản lý tài khoản website.
+          </p>
+          <button type="button" className="button secondary" onClick={onLogout}>
+            <Icon name="logout" size={18} />
+            Đăng xuất khỏi thiết bị này
+          </button>
         </section>
-        <section className="panel">
-          <header className="panel-header">
-            <h2>Hướng dẫn nhanh</h2>
-            <Icon name="help" />
-          </header>
-          <div className="settings-content">
-            <GuideSteps />
-          </div>
+        <section aria-labelledby="steps-heading">
+          <h2 id="steps-heading">Bắt đầu nhanh</h2>
+          <GuideSteps />
+        </section>
+        <section className="faq-list" aria-labelledby="faq-heading">
+          <h2 id="faq-heading">Câu hỏi thường gặp</h2>
+          {[
+            [
+              "Làm sao biết nội dung đã được lưu?",
+              "Chờ thông báo Đã lưu thay đổi lên hệ thống. Nếu có thông báo lỗi, nội dung đã nhập vẫn được giữ để bạn sửa và thử lại.",
+            ],
+            [
+              "Lưu sản phẩm xong thì khách mua được chưa?",
+              "Sản phẩm hiện trên cửa hàng ngay sau khi lưu. Khách thanh toán bằng chuyển khoản QR; khi hệ thống xác nhận đã nhận tiền, khách nhận email có link tải PDF. Theo dõi đơn ở mục Đơn hàng. Sản phẩm số cần có file PDF (danh sách sẽ báo Thiếu PDF).",
+            ],
+            [
+              "Vì sao nội dung trên website chưa thay đổi?",
+              "Kiểm tra trạng thái đã là Đã xuất bản (bản nháp không hiện trên website), rồi mở website và tải lại trang.",
+            ],
+            [
+              "Làm gì khi không tải được nội dung?",
+              "Bấm Tải lại. Thông báo lỗi cho biết lý do (mất mạng, máy chủ chậm hoặc lỗi, hết phiên đăng nhập). Nếu vẫn lỗi, liên hệ người phụ trách website. Nội dung đã lưu không bị mất.",
+            ],
+          ].map(([title, text]) => (
+            <details key={title}>
+              <summary>{title}</summary>
+              <p>{text}</p>
+            </details>
+          ))}
         </section>
       </div>
-      <section className="panel faq-panel">
-        <header className="panel-header">
-          <h2>Những điều cần biết</h2>
-        </header>
-        {[
-          [
-            "Làm sao biết nội dung đã được lưu?",
-            "Chờ thông báo Đã lưu thay đổi lên hệ thống. Nếu có thông báo lỗi, nội dung nhập vẫn được giữ để bạn sửa và thử lại. Với bản nháp trên máy, nội dung chỉ được lưu trong trình duyệt hiện tại.",
-          ],
-          [
-            "Vì sao một số mục chỉ lưu trên máy?",
-            "Một số phần quản lý chưa được kết nối với website. Bạn có thể chuẩn bị bản nháp, nhưng nội dung chưa xuất hiện trên website, chưa được chia sẻ sang thiết bị khác và có thể mất khi xóa dữ liệu trình duyệt.",
-          ],
-          [
-            "Lưu sản phẩm có nghĩa là đã bán hàng được chưa?",
-            "Lưu sản phẩm sẽ cập nhật danh mục cửa hàng. Thanh toán, xử lý đơn hàng, giao hàng và gửi email vẫn là các chức năng cần hoàn thiện riêng.",
-          ],
-          [
-            "Vì sao nội dung trên website chưa thay đổi?",
-            "Sau khi lưu thành công, mở website và tải lại trang. Nếu đang chỉnh mục chỉ lưu bản nháp trên máy, nội dung đó chưa được đưa lên website.",
-          ],
-          [
-            "Làm gì khi không tải được nội dung?",
-            "Kiểm tra kết nối internet, chọn Thử lại. Nếu vẫn lỗi, liên hệ người phụ trách website. Không cần nhập lại nội dung đã lưu trước đó.",
-          ],
-        ].map(([title, text]) => (
-          <details key={title}>
-            <summary>
-              {title}
-              <Icon name="plus" size={17} />
-            </summary>
-            <p>{text}</p>
-          </details>
-        ))}
-      </section>
     </>
   );
 }
