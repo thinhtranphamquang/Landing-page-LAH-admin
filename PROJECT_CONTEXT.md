@@ -11,7 +11,7 @@ Console quản trị riêng, React/Vite, tiếng Việt, CSS thủ công. Thiế
 
 - `src/App.jsx`: auth/session, route, data và editor state.
 - `src/components/AdminUI.jsx`: giao diện chung. `VideoBackgroundField.jsx`: nén và upload teaser, preview lặp toàn clip. `OrdersPage.jsx`: Đơn hàng. `StoreDigitalAssetField.jsx`: PDF/YouTube của sản phẩm số.
-- `src/styles/workspace.css`: CSS hiện hành; `global.css` cũ không phải điểm sửa mặc định.
+- `src/styles/workspace.css`: CSS hiện hành (token redesign ở `:root`); `global.css` cũ đã xoá 09/12/2026.
 - `src/services/`: auth/session monitor, API/transformers, ảnh/video upload (`videoOptimizer.js` nén bằng Mediabunny), đơn hàng (`ordersApi*`); `adminEndpoints.js` quyết định module mapping.
 - `src/data/adminUi.js`, `src/utils/adminPresentation.js`: nhãn, tìm kiếm/validation/preview.
 

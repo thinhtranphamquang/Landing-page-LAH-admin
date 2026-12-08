@@ -1,5 +1,14 @@
 # Changelog — LAH Admin
 
+## 2026-12-09 — Redesign giai đoạn 1: nền tảng hướng A
+
+- Thiết kế mới theo [spec](docs/superpowers/specs/2026-12-08-admin-redesign-design.md) và [plan](docs/superpowers/plans/2026-12-08-admin-redesign.md) người dùng duyệt 09/12 (hướng A, phong cách gần anthropic.com; chỉ lấy phong cách, không dùng font/logo/tài sản của Anthropic). `AGENTS.md`, `ADMIN_DESIGN_SYSTEM.md`, `PROJECT_CONTEXT.md` cập nhật theo.
+- `index.html`: Be Vietnam Pro (giao diện), Source Serif 4 (H1, tiêu đề panel), IBM Plex Mono (mã đơn); Raleway chỉ tải `text=lah.` cho logo.
+- `workspace.css`: token mới ở `:root` (kem/mực, 5 cỡ chữ 13–32px, số lining + tabular toàn app); mọi cỡ chữ lẻ và màu hex lẻ quy về token; nút/nhãn bo tròn, nhãn không chấm; khối "Redesign giai đoạn 1" cuối file ghi đè style cũ. Sửa chữ dính sát lề trái ở chi tiết đơn và "Giao dịch chưa khớp đơn" (thêm lề 24px).
+- `OrdersPage.jsx`: mã đơn và nội dung chuyển khoản dùng font mono. Xoá `src/styles/global.css` (không còn import).
+- Kiểm tra: `npm test` 55/55, `npm run build` đạt (cảnh báo chunk/mediabunny có sẵn). Xem trang đăng nhập trên dev server; trang Đơn hàng qua harness cục bộ với dữ liệu giả ở 1440px và 375px. Chưa QA với session thật/DB local, chưa deploy.
+- Giới hạn: khung (breadcrumb, menu, footer), bảng đơn trên mobile và các trang khác chưa đổi bố cục — thuộc giai đoạn 2–5.
+
 ## 2026-12-08 — Đổi email nhận hàng và hiện email bị trả về
 
 - `OrdersPage.jsx`: chi tiết đơn đã thanh toán có mục "Đổi email nhận hàng" (email mới, ghi chú bắt buộc, hộp xác nhận) gọi `ordersApi.changeEmail` → `POST /admin/orders/:id/customer-email`. Email có `errorCode=BOUNCED` hiện "Bị trả về (địa chỉ không nhận thư)". Bỏ chữ "VietQR" khỏi tiêu đề trang và mục giao dịch.
