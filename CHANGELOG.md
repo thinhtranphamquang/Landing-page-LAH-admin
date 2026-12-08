@@ -1,5 +1,13 @@
 # Changelog — LAH Admin
 
+## 2026-12-09 — Redesign giai đoạn 4: danh sách nội dung + trình soạn
+
+- Danh sách Bài viết/Âm nhạc/Video/Sản phẩm (`CollectionPage`, spec mục 7.2): nút "Thêm …" lên topbar (điện thoại: nút +); tìm kiếm, lọc trạng thái, danh mục (Sản phẩm, nay là ô chọn có số lượng) và tải lại trên một hàng ngoài panel; bỏ tiêu đề panel, nhãn "Đã kết nối" và dòng mẹo chung. Bảng: ảnh 40px + tên (bấm tên hoặc cả dòng để sửa), nút "Sửa" và menu "…" chứa Xóa (xác nhận nêu tên giữ nguyên); dưới 680px thành thẻ. Phân trang 8 mục, chỉ hiện nút khi có hơn 1 trang.
+- Trình soạn (spec mục 7.3): form 1 cột tối đa 640px; từ 1180px thêm cột phải 320px gồm "Xuất bản" (trạng thái) và "Ảnh" (đường dẫn, tải ảnh, xem trước). Nhóm trường bằng tiêu đề section (bỏ số 01/02). Thanh Hủy/Lưu dính đáy giữ nguyên. Logic dirty/draft/error summary/upload, `VideoBackgroundField`, `StoreDigitalAssetField` không đổi (chỉ style).
+- Hộp thoại bỏ dòng "LAH · Không gian quản lý"; tiêu đề serif. Nhãn Bản nháp màu cam theo spec. Sửa focus dự phòng khi đóng hộp thoại về `.topbar-title`.
+- `workspace.css`: xoá toàn bộ CSS cũ của danh sách/trình soạn/field (kể cả trong media query) và viết lại ở khối "Redesign giai đoạn 4"; file giảm từ 2.483 dòng (trước giai đoạn 3) còn khoảng 2.000.
+- Kiểm tra: `npm test` 57/57, `npm run build` đạt. Harness cục bộ dữ liệu giả (Bài viết, Sản phẩm, Video) ở 1440px và 375px: menu "…" (Escape trả focus), mở trình soạn bằng dòng, báo lỗi + error summary nhận focus, hộp "Bỏ thay đổi", không tràn ngang. Chưa QA tạo/sửa/xóa với DB local và session thật, chưa deploy. `HUONG_DAN_QUAN_TRI.md` cập nhật vị trí nút Thêm, Xóa, Xuất bản, Ảnh.
+
 ## 2026-12-09 — Redesign giai đoạn 3: Đơn hàng
 
 - `OrdersPage.jsx` viết lại theo spec mục 7.1: danh sách + chi tiết cột phải 400px (≥ 1280px; dưới đó chi tiết mở thay danh sách, nút "Danh sách đơn" quay lại và trả focus về dòng đã chọn). Bảng: cả dòng bấm được, dòng đang chọn có vạch mực, ngày ngắn (giờ đầy đủ ở tooltip); dưới 680px thành thẻ. Chi tiết: mã đơn mono + nút sao chép, lý do cần kiểm tra, khung xử lý, hành động, thông tin đơn, sản phẩm, thanh toán, dòng thời gian email (mới nhất trên), "Đổi email nhận hàng" gấp gọn (tự mở khi email gần nhất bị trả về). API và hộp xác nhận giữ nguyên.
