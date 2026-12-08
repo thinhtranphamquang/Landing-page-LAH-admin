@@ -92,3 +92,16 @@ test("write failures are actionable Vietnamese messages without claiming local s
     "Không thể xoá: đã có đơn.",
   );
 });
+
+test("formatDateTime shows Vietnam time, date first, with optional short and seconds forms", async () => {
+  const { formatDateTime } = await import("../src/utils/adminPresentation.js");
+  const value = "2026-12-04T06:32:28Z"; // 13:32:28 giờ Việt Nam
+  const now = new Date("2026-12-09T00:00:00Z");
+  assert.equal(formatDateTime(value, { now }), "04/12/2026 13:32");
+  assert.equal(formatDateTime(value, { short: true, now }), "04/12 13:32");
+  assert.equal(formatDateTime(value, { seconds: true, now }), "04/12/2026 13:32:28");
+  assert.equal(formatDateTime(value, { short: true, now: new Date("2027-01-02T00:00:00Z") }), "04/12/2026 13:32");
+  assert.equal(formatDateTime("2026-12-31T17:30:00Z", { now }), "01/01/2027 00:30");
+  assert.equal(formatDateTime(null), "—");
+  assert.equal(formatDateTime("not a date"), "—");
+});

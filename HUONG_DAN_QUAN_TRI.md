@@ -35,7 +35,7 @@ Cửa hàng chỉ bán **sản phẩm số**: khách thanh toán bằng chuyển
 
 Sản phẩm chưa có PDF hiện nhãn **Thiếu PDF** trong danh sách; khách mua sản phẩm đó sẽ không nhận được file tự động.
 
-**Đơn hàng:** trang **Đơn hàng** liệt kê đơn mới nhất ở trên, gồm khách hàng (email, SĐT nếu có), phương thức thanh toán và trạng thái như **Chờ thanh toán**, **Đã thanh toán**, **Đã giao**, **Cần kiểm tra**. Đơn **Cần kiểm tra** cần đối chiếu sao kê ngân hàng rồi ghi kết quả. Có thể bấm kiểm tra lại thanh toán hoặc **Gửi lại email giao hàng**.
+**Đơn hàng:** trang **Đơn hàng** liệt kê đơn mới nhất ở trên, gồm khách hàng (email, SĐT nếu có), phương thức thanh toán và trạng thái như **Chờ thanh toán**, **Đã thanh toán**, **Đã giao**, **Cần kiểm tra**. Đơn **Cần kiểm tra** cần đối chiếu sao kê ngân hàng rồi ghi kết quả. Bấm mã đơn hoặc dòng đơn để xem chi tiết ở cột bên phải (trên điện thoại và màn hình nhỏ, chi tiết mở thay danh sách; bấm **Danh sách đơn** để quay lại). Nút cạnh mã đơn sao chép mã. Trong chi tiết có thể bấm **Kiểm tra lại với VietQR**, **Gửi lại email giao hàng**, hoặc mở **Đổi email nhận hàng** (tự mở khi email gần nhất bị trả về).
 
 ## 4. Tìm, sửa hoặc xóa
 

@@ -1,12 +1,19 @@
 # Changelog — LAH Admin
 
+## 2026-12-09 — Redesign giai đoạn 3: Đơn hàng
+
+- `OrdersPage.jsx` viết lại theo spec mục 7.1: danh sách + chi tiết cột phải 400px (≥ 1280px; dưới đó chi tiết mở thay danh sách, nút "Danh sách đơn" quay lại và trả focus về dòng đã chọn). Bảng: cả dòng bấm được, dòng đang chọn có vạch mực, ngày ngắn (giờ đầy đủ ở tooltip); dưới 680px thành thẻ. Chi tiết: mã đơn mono + nút sao chép, lý do cần kiểm tra, khung xử lý, hành động, thông tin đơn, sản phẩm, thanh toán, dòng thời gian email (mới nhất trên), "Đổi email nhận hàng" gấp gọn (tự mở khi email gần nhất bị trả về). API và hộp xác nhận giữ nguyên.
+- `adminPresentation.js`: thêm `formatDateTime` (giờ Việt Nam, dạng `04/12/2026 13:32`, tuỳ chọn ngắn/giây) + test. `AdminUI.jsx`: thêm icon `back`, `copy`.
+- `workspace.css`: xoá CSS đơn hàng cũ (`.link-button`, `.order-detail`, `.order-resolve`, khối lề 24px giai đoạn 1); thêm khối "Redesign giai đoạn 3". Chuyển động chỉ khi mở chi tiết/gấp mở, tắt khi giảm chuyển động.
+- Kiểm tra: `npm test` 57/57, `npm run build` đạt. Harness cục bộ dữ liệu giả ở 1440px, 1024px, 375px (không tràn ngang, mở/quay lại chi tiết, focus). Chưa QA với session thật, chưa deploy. `HUONG_DAN_QUAN_TRI.md` cập nhật mục Đơn hàng.
+
 ## 2026-12-09 — Redesign giai đoạn 2: khung
 
 - `AppShell` (`AdminUI.jsx`): tiêu đề trang (H1, serif) chuyển lên topbar, bỏ breadcrumb; menu tài khoản mới (email, Hướng dẫn, Đăng xuất; Escape/bấm ngoài để đóng) thay avatar "LAH" và nút Đăng xuất dưới sidebar; bỏ card "Mới bắt đầu?", subtitle cạnh logo, chấm mục đang chọn và footer. Số đơn "Cần kiểm tra" hiện cạnh Đơn hàng (lỗi tải hoặc 0 thì ẩn).
 - `PageHeader` chỉ còn mô tả + hành động; focus sau khi chuyển trang vào `.topbar-title` (`App.jsx`).
 - `adminUi.js`: menu bỏ Trang chủ, Lịch diễn, Thư viện ảnh, Hồ sơ nghệ sĩ (route giữ nguyên); "Cài đặt & hướng dẫn" đổi tên thành "Hướng dẫn". Test mới trong `tests/adminModules.test.js`.
 - `workspace.css`: xoá rule của các phần tử đã bỏ; thêm khối "Redesign giai đoạn 2". `HUONG_DAN_QUAN_TRI.md` cập nhật vị trí Đăng xuất và menu.
-- Kiểm tra: `npm test` 56/56, `npm run build`. Xem qua harness cục bộ dữ liệu giả ở 1440px và 375px. Chưa QA với session thật, chưa deploy. Nhánh nối tiếp PR giai đoạn 1.
+- Kiểm tra: `npm test` 56/56, `npm run build`. Xem qua harness cục bộ dữ liệu giả ở 1440px và 375px. Chưa QA với session thật. Đã merge vào `main` (PR #29).
 
 ## 2026-12-09 — Redesign giai đoạn 1: nền tảng hướng A
 
@@ -14,7 +21,7 @@
 - `index.html`: Be Vietnam Pro (giao diện), Source Serif 4 (H1, tiêu đề panel), IBM Plex Mono (mã đơn); Raleway chỉ tải `text=lah.` cho logo.
 - `workspace.css`: token mới ở `:root` (kem/mực, 5 cỡ chữ 13–32px, số lining + tabular toàn app); mọi cỡ chữ lẻ và màu hex lẻ quy về token; nút/nhãn bo tròn, nhãn không chấm; khối "Redesign giai đoạn 1" cuối file ghi đè style cũ. Sửa chữ dính sát lề trái ở chi tiết đơn và "Giao dịch chưa khớp đơn" (thêm lề 24px).
 - `OrdersPage.jsx`: mã đơn và nội dung chuyển khoản dùng font mono. Xoá `src/styles/global.css` (không còn import).
-- Kiểm tra: `npm test` 55/55, `npm run build` đạt (cảnh báo chunk/mediabunny có sẵn). Xem trang đăng nhập trên dev server; trang Đơn hàng qua harness cục bộ với dữ liệu giả ở 1440px và 375px. Chưa QA với session thật/DB local, chưa deploy.
+- Kiểm tra: `npm test` 55/55, `npm run build` đạt (cảnh báo chunk/mediabunny có sẵn). Xem trang đăng nhập trên dev server; trang Đơn hàng qua harness cục bộ với dữ liệu giả ở 1440px và 375px. Chưa QA với session thật/DB local. Đã merge vào `main` (PR #28).
 - Giới hạn: khung (breadcrumb, menu, footer), bảng đơn trên mobile và các trang khác chưa đổi bố cục — thuộc giai đoạn 2–5.
 
 ## 2026-12-08 — Đổi email nhận hàng và hiện email bị trả về
