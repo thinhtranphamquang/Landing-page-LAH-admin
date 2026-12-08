@@ -6,7 +6,7 @@ Hướng dẫn dành cho người quản lý nội dung. Cập nhật ngày 09/1
 
 Đăng nhập bằng email và mật khẩu đã được cấp. Nếu chưa có tài khoản hoặc quên mật khẩu, liên hệ người phụ trách website. Không chia sẻ mật khẩu với người khác.
 
-Sau khi đăng nhập, trang **Tổng quan** giúp bạn chọn công việc. Menu bên trái được chia thành Nội dung, Cửa hàng và Quản trị. Khi có đơn cần kiểm tra, mục **Đơn hàng** hiện số đơn màu cam. Trên điện thoại, bấm nút menu ở góc trên bên trái.
+Sau khi đăng nhập, trang **Tổng quan** cho biết việc **Cần xử lý** (đơn cần kiểm tra, giao dịch chưa khớp đơn, sản phẩm số thiếu file PDF) và số nội dung theo trạng thái; bấm một dòng để mở đúng trang. Menu bên trái được chia thành Nội dung, Cửa hàng và Quản trị. Khi có đơn cần kiểm tra, mục **Đơn hàng** hiện số đơn màu cam. Trên điện thoại, bấm nút menu ở góc trên bên trái.
 
 Nút **Xem website** mở website công khai trong tab mới. Bấm nút tài khoản (chữ cái đầu email) ở góc trên bên phải để xem email đang đăng nhập, mở **Hướng dẫn** hoặc **Đăng xuất**.
 
@@ -51,6 +51,8 @@ Nếu ô nhập chưa hợp lệ, thông báo đầu biểu mẫu chỉ rõ mụ
 
 Nếu hệ thống chưa xác nhận đã lưu, nội dung bạn nhập vẫn được giữ trong biểu mẫu. Kiểm tra kết nối và thử lại. Với sản phẩm báo đã tồn tại, kiểm tra lại danh sách trước khi tạo thêm.
 
+Nếu danh sách báo **Chưa tải được nội dung**, đọc lý do trong thông báo (mất mạng, máy chủ chậm hoặc lỗi, hết phiên đăng nhập) rồi bấm **Tải lại** ở góc phải hàng công cụ. Hệ thống đã tự thử lại một lần trước khi báo lỗi.
+
 Nếu chưa thể xác nhận đã xóa, đóng hộp xác nhận, tải lại danh sách để biết sản phẩm còn hay đã bị xóa trước khi thử tiếp.
 
 Khi làm xong trên máy dùng chung, mở nút tài khoản ở góc trên bên phải và chọn **Đăng xuất**. Không xóa dữ liệu trình duyệt khi còn bản nháp cần giữ.
@@ -83,8 +85,8 @@ Video/ảnh nháp chỉ quản trị viên xem. Khi xuất bản, video và ản
 
 ## 7. Người đăng ký newsletter
 
-Đăng ký từ website được lưu lên hệ thống và xuất hiện tại **Người đăng ký**. Dùng tìm kiếm, lọc trạng thái và **Tải lại danh sách** để kiểm tra. Danh sách hiện chỉ để xem, không thêm/sửa/xóa liên hệ thủ công.
+Đăng ký từ website được lưu lên hệ thống và xuất hiện tại **Người đăng ký**. Danh sách có email, trạng thái và ngày đăng ký (mới nhất ở trên). Dùng tìm kiếm, lọc trạng thái và **Tải lại** để kiểm tra. Danh sách hiện chỉ để xem, không thêm/sửa/xóa liên hệ thủ công.
 
-Backend đã kết nối Resend để gửi email xác nhận. **Chờ xác nhận email** nghĩa là người đăng ký chưa hoàn tất xác nhận; không bảo đảm thư đã đến inbox. Sau khi người dùng mở link và bấm xác nhận, trạng thái thành **Active**; hủy nhận tin thành **Unsubscribed**. Chọn **Tải lại danh sách** để thấy trạng thái mới.
+Backend đã kết nối Resend để gửi email xác nhận. **Chờ xác nhận email** nghĩa là người đăng ký chưa hoàn tất xác nhận; không bảo đảm thư đã đến inbox. Sau khi người dùng mở link và bấm xác nhận, trạng thái thành **Đã xác nhận**; hủy nhận tin thành **Đã hủy đăng ký**. Chọn **Tải lại** để thấy trạng thái mới.
 
 Hiện chưa có màn hình soạn/gửi newsletter hàng loạt hoặc kích hoạt liên hệ thủ công. Chi tiết thay đổi nằm trong [CHANGELOG.md](CHANGELOG.md).

@@ -139,7 +139,7 @@ export default function App() {
       if (!isMounted) return;
       setLoadStates((states) => ({
         ...states,
-        [key]: { source: result.source },
+        [key]: { source: result.source, message: result.message },
       }));
       setContent((current) => ({ ...current, [key]: result.items }));
       if (result.source === "api") {
