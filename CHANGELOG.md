@@ -1,5 +1,12 @@
 # Changelog — LAH Admin
 
+## 2026-12-09 — Sửa lỗi CORS khi tải Sản phẩm
+
+- Triệu chứng: trang Sản phẩm trên Production báo "Không kết nối được tới máy chủ"; DevTools báo `CORS error` cho `GET /api/products`, các trang khác bình thường.
+- Nguyên nhân (đã tái hiện trên Chrome): admin đọc danh sách sản phẩm qua endpoint công khai `/api/products`, cùng URL với website. Sau khi mở website (`www.leeanhhuy.com`), trình duyệt lưu cache phản hồi có `Access-Control-Allow-Origin: https://www.leeanhhuy.com`; khi admin gọi lại cùng URL, Chrome xác thực lại bằng bản cache đó và giữ header của website → chặn vì sai origin. `Vary: Origin` của BE không ngăn được (thử `cache: "no-cache"` vẫn lỗi; `no-store` hoặc URL khác thì đạt). Các module khác dùng `/api/admin/...` (`no-store`) nên không bị.
+- Sửa: `fetchAdminItems` thêm tham số `_=<thời điểm>` vào mỗi lần đọc danh sách, nên admin không bao giờ dùng chung cache với website (cũng không làm bẩn cache của website). Backend bỏ qua tham số lạ. Test mới trong `tests/storeApi.test.js`.
+- Kiểm tra: `npm test` 59/59, `npm run build`; BE `baseline`/`cms`/`newsletter` test (import `adminApiCore`) 38/38. Tái hiện lỗi và xác nhận URL có tham số trả 200 trên trình duyệt sạch đã nhiễm cache; chưa thử bản build mới với session thật, chưa deploy.
+
 ## 2026-12-09 — Redesign giai đoạn 5: Tổng quan, Hướng dẫn, Đăng nhập + lỗi tải danh sách
 
 - Lỗi "Chưa tải được nội dung" ở Sản phẩm (Production, 09/12): kiểm tra `GET /api/products` trả 200 (~210 ms), CORS từ admin đạt, dữ liệu qua được transform của admin, không có runtime error BE trong 24 giờ. Nguyên nhân nhiều khả năng là lỗi tạm thời (quá 9 s khi BE khởi động lạnh hoặc mạng); admin trước đây nuốt lỗi nên không thấy lý do. `adminApiCore.js`: `fetchAdminItems` tự thử lại 1 lần với lỗi tạm thời (timeout, mất mạng, 5xx; không thử lại 401/403/4xx) và trả `message` nêu lý do (`loadErrorMessage`); trạng thái lỗi hiện lý do đó. Test mới trong `tests/storeApi.test.js`.
