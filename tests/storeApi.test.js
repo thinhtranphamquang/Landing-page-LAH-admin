@@ -57,3 +57,10 @@ test("transient load errors retry once; other errors do not", async () => {
   const failed = await createAdminApi({get: down}).fetchAdminItems("store", []);
   assert.equal(calls, 2); assert.match(failed.message, /503/);
 });
+test("list loads bypass the browser cache shared with the public site", async () => {
+  const seen = [];
+  const get = async (url, config) => { seen.push(config?.params?._); return {data: []}; };
+  await createAdminApi({get}).fetchAdminItems("store", []);
+  assert.equal(seen.length, 1);
+  assert.equal(typeof seen[0], "number");
+});

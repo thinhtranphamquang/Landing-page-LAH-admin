@@ -49,14 +49,18 @@ async function fetchAdminItems(pageKey, fallbackItems) {
     return { items: fallbackItems, source: "fallback", error: null };
   }
 
+  // Endpoint công khai (vd. /products) cũng được website gọi. Trình duyệt có thể dùng lại bản cache
+  // website đã tải (Access-Control-Allow-Origin của website) cho admin -> lỗi CORS. Mỗi lần đọc
+  // dùng URL riêng để không bao giờ đọc/ghi chung cache với website.
+  const read = () => apiClient.get(endpoint, { params: { _: Date.now() } });
   try {
     let response;
     try {
-      response = await apiClient.get(endpoint);
+      response = await read();
     } catch (error) {
       // Lỗi tạm thời (hết giờ chờ, mất mạng, 5xx — vd. backend vừa khởi động) thì thử lại đúng 1 lần.
       if (!isTransientError(error)) throw error;
-      response = await apiClient.get(endpoint);
+      response = await read();
     }
     const items = getItemsFromResponse(response.data, pageKey).map((item) => transformFromBackend(pageKey, item));
     return { items, source: "api", error: null };
