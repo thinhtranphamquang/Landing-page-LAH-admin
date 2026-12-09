@@ -3,7 +3,7 @@
 ## Đọc trước khi sửa
 
 1. `PROJECT_CONTEXT.md`, `docs/PROJECT_HANDOFF.md`.
-2. `README.md`, `package.json`, `ADMIN_DESIGN_SYSTEM.md`, `HUONG_DAN_QUAN_TRI.md`.
+2. `README.md`, `docs/DEVELOPMENT_NOTES.md`, `package.json`, `ADMIN_DESIGN_SYSTEM.md`, `HUONG_DAN_QUAN_TRI.md`.
 3. `docs/NEW_DEVICE_SETUP.md` nếu đổi máy; source service/form liên quan.
 
 Repo này phụ trách console quản trị riêng. Public UI ở `Landing-page-LAH-fe`, API/DB ở `Landing-page-LAH-be`; nếu sửa chéo, đọc AGENTS tương ứng. Context Admin đã đầy đủ trong repo này; đọc design system FE khi task thực sự cần đồng bộ Public UI, không coi sibling repo là điều kiện để hiểu Admin.
