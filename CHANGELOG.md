@@ -1,5 +1,40 @@
 # Changelog — LAH Admin
 
+## 2026-12-09 — Redesign giai đoạn 6: QA và bàn giao
+
+- Đối chiếu spec mục 9:
+  - (1) mọi `font-size` dùng token; logo dùng `--logo-size`; tiêu đề topbar trên điện thoại đổi 26px → `--t-lg`.
+  - (4) gom 15 mã màu/rgba lẻ về token mới ở `:root`: `--hover`, `--selected`, `--warn-soft`, `--danger-hover`, `--topbar-bg`, `--shadow-pop`, `--shadow-modal`, `--backdrop`.
+  - (7) `workspace.css` 1.463 dòng (< 1.500), `global.css` đã xoá.
+  - Bỏ rule `.brand-mark` 42px không còn dùng.
+- Lỗi bố cục tìm bằng script đo tự động (9 trang × 375/768/1024/1280/1440px, harness dữ liệu giả), sau đó xác nhận lại trên Production với session thật:
+  - Âm nhạc 768–1024px: bảng tràn ngang, nút Sửa bị cắt. Ẩn cột "Nền tảng nghe nhạc" ở 681–1279px.
+  - Video 768–1024px: tên video bị ép còn 6–14px. Ẩn cột link video ở 681–1279px; cột tên tối thiểu 200px.
+  - Sản phẩm, Người đăng ký ở 375px: ô lọc bị ép còn 13–40px và tràn ngang. Ô lọc nay xuống hàng riêng (`flex: 1 1 140px`).
+  - Đơn hàng ở 1280–1439px:
+    - Cột chi tiết 400px luôn chiếm chỗ, làm bảng chật: cắt nhãn trạng thái, "Tạo lúc", nút Tải lại xuống 2 dòng.
+    - Sửa: chưa chọn đơn thì bảng dùng hết chiều ngang; khi xem chi tiết thì ẩn cột "Tạo lúc" và rút gọn cột khách hàng.
+    - Bảng "Giao dịch chưa khớp đơn" cuộn ngang trong panel.
+    - Nút trong thanh công cụ không xuống dòng.
+  - Header bảng danh sách có class `c-<cột>` để CSS ẩn đúng cột.
+- Truy cập:
+  - Huy hiệu số đơn cần kiểm tra: chữ trắng trên `--clay` chỉ đạt 3,12:1. Đổi sang chữ `--ink`.
+  - Script kiểm tra 9 trang: không có nút/link thiếu tên, ô nhập thiếu nhãn, ảnh thiếu alt, nhảy cấp tiêu đề hay trùng id; mỗi trang đúng 1 H1; mọi chữ đạt tương phản WCAG AA.
+  - Thứ tự Tab hợp lý (link bỏ qua menu → topbar → công cụ → từng dòng).
+  - Có style focus cho nút/link/ô nhập; giảm chuyển động tắt mọi animation.
+  - Chưa chạy Lighthouse: cần tải công cụ ngoài.
+- Production với session thật (09/12, bản `main` `b9c00cd`, trước bản QA này):
+  - 8 trang tải đủ dữ liệu, không báo lỗi.
+  - Sửa CORS Sản phẩm (PR #34) xác nhận trên trình duyệt đã nhiễm cache của website.
+  - Tổng quan hiện đúng "1 giao dịch chưa khớp đơn".
+  - Ở 1440px không tràn; các lỗi ở 375/1024px khớp với lỗi đã sửa ở trên.
+  - Không thao tác ghi dữ liệu.
+- Giới hạn:
+  - Bản QA này chưa deploy.
+  - Kiểm tra bàn phím dùng phím giả lập trong trình duyệt nhúng.
+  - `/api/tour` vẫn trả 404 mỗi lần tải: module Lịch diễn ẩn nhưng vẫn được đọc; có sẵn từ trước.
+- Kiểm tra: `npm test` 59/59, `npm run build` đạt.
+
 ## 2026-12-09 — Sửa lỗi CORS khi tải Sản phẩm
 
 - Triệu chứng: trang Sản phẩm trên Production báo "Không kết nối được tới máy chủ"; DevTools báo `CORS error` cho `GET /api/products`, các trang khác bình thường.

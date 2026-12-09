@@ -38,7 +38,7 @@ Home/Gallery/Profile còn local draft. News/Music/Video đã có protected CMS s
 - `src/App.jsx`: auth/session, tải dữ liệu, routing và cảnh báo rời trang chưa lưu.
 - `src/components/AdminUI.jsx`: shell, login, dashboard, danh sách, biểu mẫu, profile, hướng dẫn.
 - `src/data/adminUi.js`: nhãn tiếng Việt và hint; `src/utils/adminPresentation.js`: tìm kiếm, validation, URL preview, thông báo lỗi.
-- `src/styles/workspace.css`: style hiện hành; token ở `:root`, khối "Redesign giai đoạn 1" cuối file ghi đè style cũ cho tới khi các giai đoạn sau gộp vào component. `global.css` cũ đã xoá 09/12/2026.
+- `src/styles/workspace.css`: style hiện hành; token màu/chữ/bóng ở `:root` (không dùng mã màu hay cỡ chữ lẻ ngoài token); style theo từng màn nằm trong các khối "Redesign giai đoạn 1–5" ở cuối file (QA giai đoạn 6 ngày 09/12/2026). `global.css` cũ đã xoá 09/12/2026.
 - `VITE_PUBLIC_SITE_URL`: URL Public FE cho link/ảnh tương đối; cấu hình đúng trước staging/production.
 - Baseline thiết kế 04/11: build và 22 tests đạt. Browser QA: desktop/mobile 375/768/1024/1440px; Supabase session thật + DB local; create/edit/reload/delete, Public phản ánh dữ liệu, giữ draft khi 503, empty/error/retry, modal focus, signed-out gate và local draft CRUD. Bộ video 07/11: 35 tests + build; xem handoff cho phạm vi fixture và phần chưa nghiệm thu cloud.
 - Artifact QA trong `output/playwright/` được ignore. Đây là kiểm tra local, chưa phải nghiệm thu staging/production hoặc usability test với người nhận bàn giao thực tế.

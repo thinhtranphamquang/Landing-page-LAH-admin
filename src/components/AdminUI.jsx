@@ -1325,7 +1325,7 @@ export function CollectionPage({
               <thead>
                 <tr>
                   {columns.map((c) => (
-                    <th key={c.key} scope="col" className={c.key === "price" ? "num" : undefined}>
+                    <th key={c.key} scope="col" className={`c-${c.key}${c.key === "price" ? " num" : ""}`}>
                       {fieldLabel(pageKey, c.key)}
                     </th>
                   ))}
