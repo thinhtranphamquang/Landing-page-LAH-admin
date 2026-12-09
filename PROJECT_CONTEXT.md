@@ -1,6 +1,6 @@
 # LAH Admin — Project context
 
-Cập nhật 27/11/2026. Trạng thái Production/cloud nằm trong handoff; file này mô tả source và ranh giới Admin. Đọc [bàn giao hiện trạng](docs/PROJECT_HANDOFF.md), [máy mới](docs/NEW_DEVICE_SETUP.md), [README](README.md), [design system](ADMIN_DESIGN_SYSTEM.md) và [hướng dẫn quản trị](HUONG_DAN_QUAN_TRI.md).
+Cập nhật 27/11/2026. Trạng thái Production/cloud nằm trong handoff; file này mô tả source và ranh giới Admin. Đọc [bàn giao hiện trạng](docs/PROJECT_HANDOFF.md), [máy mới](docs/NEW_DEVICE_SETUP.md), [README](README.md), [ghi chú phát triển](docs/DEVELOPMENT_NOTES.md), [design system](ADMIN_DESIGN_SYSTEM.md) và [hướng dẫn quản trị](HUONG_DAN_QUAN_TRI.md).
 
 
 Báo cáo theo đợt (lịch sử, đã lên Production): [hiệu năng 18/11](docs/PERFORMANCE_2026-11-18.md); tối ưu media 25–26/11 ở BE `docs/PERFORMANCE_2026-11-25.md`.
