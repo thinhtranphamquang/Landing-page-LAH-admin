@@ -1,5 +1,9 @@
 # Changelog — LAH Admin
 
+## 2026-12-21 — Gỡ email admin khỏi tài liệu
+
+- `docs/DEVELOPMENT_NOTES.md`: bỏ email tài khoản admin (repo public); quyền vẫn do `app_metadata.role` quyết định. Đồng bộ dòng `reports/` trong handoff với BE.
+
 ## 2026-12-09 — Redesign giai đoạn 6: QA và bàn giao
 
 - Đối chiếu spec mục 9:

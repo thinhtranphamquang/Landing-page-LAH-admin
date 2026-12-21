@@ -35,9 +35,9 @@ put a database password or service-role key here. Restart Vite after env changes
 Sign-in calls Supabase Auth, then GET backend `/api/auth/me`. Backend verifies the
 session against Supabase and requires server-managed `app_metadata.role = admin`.
 Neither `user_metadata.role`, a local boolean nor `local-demo-admin` grants access.
-The designated administrator is `thinhtpq05@gmail.com`; its password is set by the
-owner in Supabase and is not part of this repo. Email is documentation, not a
-hard-coded authorization allowlist: the server-managed role decides access.
+The designated administrator account's password is set by the
+owner in Supabase and is not part of this repo. There is no hard-coded email
+allowlist: the server-managed role decides access.
 
 A new user must exist and be confirmed in Supabase Auth before a trusted operator
 assigns admin metadata. Preserve other app_metadata fields. Do not auto-promote
