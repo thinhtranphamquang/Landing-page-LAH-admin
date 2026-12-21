@@ -1,5 +1,10 @@
 # Changelog — LAH Admin
 
+## 2026-12-21 — Sắp xếp lại cấu trúc thư mục
+
+- Chuyển `ADMIN_DESIGN_SYSTEM.md`, `HUONG_DAN_QUAN_TRI.md` vào `docs/`; `PERFORMANCE_2026-11-18.md` vào `docs/history/`; sửa link. Đồng bộ handoff/hướng dẫn máy mới với FE.
+- Kiểm tra: `npm test` 59/59, build, link Markdown hợp lệ. Chưa deploy.
+
 ## 2026-12-09 — Redesign giai đoạn 6: QA và bàn giao
 
 - Đối chiếu spec mục 9:
@@ -183,4 +188,4 @@ Ghi nhận theo ngày Asia/Bangkok (UTC+7). Giữ thiết kế người dùng đ
 - Không chạy lại test ứng dụng trong lượt chỉ sửa tài liệu này. Backend mới có 53/53 kiểm thử, gồm contract Admin/newsletter và quyền dữ liệu.
 - Bundle Admin còn advisory kích thước khoảng 513 kB; chưa staging/UAT hoặc campaign/payment/PDF fulfillment.
 
-Chi tiết: [hướng dẫn quản trị](HUONG_DAN_QUAN_TRI.md) và [nhật ký liên repo](https://github.com/thinhtranphamquang/Landing-page-LAH-be/blob/codex/backend-baseline-auth/docs/LAH_CHANGES_2026-11-06.md).
+Chi tiết: [hướng dẫn quản trị](docs/HUONG_DAN_QUAN_TRI.md) và [nhật ký liên repo](https://github.com/thinhtranphamquang/Landing-page-LAH-be/blob/codex/backend-baseline-auth/docs/LAH_CHANGES_2026-11-06.md).

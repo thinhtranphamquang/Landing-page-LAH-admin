@@ -1,6 +1,6 @@
 # LAH Admin — giao diện cho người quản lý nội dung
 
-Từ 09/12/2026 thiết kế được thay bằng **redesign hướng A** — nguồn chuẩn là [spec redesign](docs/superpowers/specs/2026-12-08-admin-redesign-design.md) (token màu/chữ/bo góc/chuyển động). Bảng "Quy tắc giao diện" bên dưới là bản 06/11; phần màu/chữ đã bị spec thay thế, các quy tắc hành vi (form, dialog, trạng thái, accessibility, dữ liệu trung thực) vẫn áp dụng. Áp dụng cho Admin React/Vite, CSS thủ công. Không thay đổi thiết kế Public FE. Hiện trạng liên repo: [bàn giao](docs/PROJECT_HANDOFF.md).
+Từ 09/12/2026 thiết kế được thay bằng **redesign hướng A** — nguồn chuẩn là [spec redesign](superpowers/specs/2026-12-08-admin-redesign-design.md) (token màu/chữ/bo góc/chuyển động). Bảng "Quy tắc giao diện" bên dưới là bản 06/11; phần màu/chữ đã bị spec thay thế, các quy tắc hành vi (form, dialog, trạng thái, accessibility, dữ liệu trung thực) vẫn áp dụng. Áp dụng cho Admin React/Vite, CSS thủ công. Không thay đổi thiết kế Public FE. Hiện trạng liên repo: [bàn giao](PROJECT_HANDOFF.md).
 
 ## Mục tiêu
 
