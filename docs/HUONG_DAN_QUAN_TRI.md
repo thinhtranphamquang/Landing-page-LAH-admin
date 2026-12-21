@@ -77,7 +77,7 @@ Khi làm xong trên máy dùng chung, mở nút tài khoản ở góc trên bên
 
 Đổi YouTube không thay file nền. **Bỏ video nền** xóa liên kết khỏi nội dung khi lưu, không xóa file kho. Bản ghi cũ cũng phát toàn bộ clip.
 
-Video/ảnh nháp chỉ quản trị viên xem. Khi xuất bản, video và ảnh được đưa lên kho công khai có CDN để tải nhanh. Sau khi ẩn hoặc xóa, bản sao trên CDN có thể còn tới 7 ngày. Reduced motion/lỗi media/chặn autoplay dùng poster, Play vẫn mở video đầy đủ. Nền pause khi rời section, ẩn tab hoặc mở popup. Không tải/rip video từ YouTube. [Chi tiết đợt sửa](docs/PERFORMANCE_2026-11-18.md).
+Video/ảnh nháp chỉ quản trị viên xem. Khi xuất bản, video và ảnh được đưa lên kho công khai có CDN để tải nhanh. Sau khi ẩn hoặc xóa, bản sao trên CDN có thể còn tới 7 ngày. Reduced motion/lỗi media/chặn autoplay dùng poster, Play vẫn mở video đầy đủ. Nền pause khi rời section, ẩn tab hoặc mở popup. Không tải/rip video từ YouTube. [Chi tiết đợt sửa](history/PERFORMANCE_2026-11-18.md).
 
 **Ảnh trên landing:** NEWS hiển thị ảnh đã tải lên; ảnh bìa và poster giữ tỷ lệ, có thể có khoảng trống quanh ảnh dọc. Bài không ảnh vẫn hiển thị chữ.
 
@@ -89,4 +89,4 @@ Video/ảnh nháp chỉ quản trị viên xem. Khi xuất bản, video và ản
 
 Backend đã kết nối Resend để gửi email xác nhận. **Chờ xác nhận email** nghĩa là người đăng ký chưa hoàn tất xác nhận; không bảo đảm thư đã đến inbox. Sau khi người dùng mở link và bấm xác nhận, trạng thái thành **Đã xác nhận**; hủy nhận tin thành **Đã hủy đăng ký**. Chọn **Tải lại** để thấy trạng thái mới.
 
-Hiện chưa có màn hình soạn/gửi newsletter hàng loạt hoặc kích hoạt liên hệ thủ công. Chi tiết thay đổi nằm trong [CHANGELOG.md](CHANGELOG.md).
+Hiện chưa có màn hình soạn/gửi newsletter hàng loạt hoặc kích hoạt liên hệ thủ công. Chi tiết thay đổi nằm trong [CHANGELOG.md](../CHANGELOG.md).

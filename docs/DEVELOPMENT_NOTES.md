@@ -14,7 +14,7 @@ full. **Dated sections below are history**: where they mention clip start/end,
 50 MiB/1–1800 s uploads, PHYSICAL products or disabled checkout, they have been
 superseded.
 
-See [the user guide](../HUONG_DAN_QUAN_TRI.md) and [Admin design system](../ADMIN_DESIGN_SYSTEM.md).
+See [the user guide](HUONG_DAN_QUAN_TRI.md) and [Admin design system](ADMIN_DESIGN_SYSTEM.md).
 Supabase Auth handles email/password
 login, session persistence, token refresh and local-session logout. No demo login.
 

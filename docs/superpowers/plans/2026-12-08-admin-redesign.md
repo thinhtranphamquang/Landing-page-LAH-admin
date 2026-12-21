@@ -8,7 +8,7 @@ Mỗi giai đoạn là một nhánh `claude/admin-redesign-<phần>` + một PR 
 
 1. ~~Người dùng trả lời 4 câu hỏi~~ — đã chốt 08/12 (spec mục 10).
 2. (Tuỳ chọn) Mockup HTML tĩnh trang Đơn hàng với dữ liệu giả lập trong `output/redesign-mockup/` (đã ignore), dùng đúng token; người dùng duyệt trước khi sửa code thật.
-3. Cập nhật `AGENTS.md` (bỏ câu "không tự redesign", trỏ tới spec) và viết lại `ADMIN_DESIGN_SYSTEM.md` theo token mới.
+3. Cập nhật `AGENTS.md` (bỏ câu "không tự redesign", trỏ tới spec) và viết lại `docs/ADMIN_DESIGN_SYSTEM.md` theo token mới.
 
 ## Giai đoạn 1 — Nền tảng (rủi ro thấp, hiệu quả lớn nhất)
 
@@ -50,7 +50,7 @@ Sửa ngay P1, P2, P3, P6 mà chưa đổi bố cục.
 
 - `DashboardPage`: panel "Cần xử lý" + danh sách module có số Published/Draft (lỗi → "Không tải được").
 - Newsletter, Settings/Hướng dẫn, `LoginPage` theo spec 7.5.
-- Cập nhật `HUONG_DAN_QUAN_TRI.md` nếu vị trí nút/menu thay đổi (đăng xuất, menu ẩn).
+- Cập nhật `docs/HUONG_DAN_QUAN_TRI.md` nếu vị trí nút/menu thay đổi (đăng xuất, menu ẩn).
 
 ## Giai đoạn 6 — QA và bàn giao
 

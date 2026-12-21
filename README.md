@@ -74,4 +74,4 @@ Deployed on Vercel; the `main` branch is production (`admin.leeanhhuy.com`).
 
 Built by Tran Pham Quang Thinh with AI coding agents (Claude Code, Codex): I defined the requirements, wrote task specs, and reviewed every change before merging.
 
-Internal notes for maintainers (access control runbook, data boundaries, history) are in [docs/DEVELOPMENT_NOTES.md](docs/DEVELOPMENT_NOTES.md). Editor guide (Vietnamese): [HUONG_DAN_QUAN_TRI.md](HUONG_DAN_QUAN_TRI.md).
+Internal notes for maintainers (access control runbook, data boundaries, history) are in [docs/DEVELOPMENT_NOTES.md](docs/DEVELOPMENT_NOTES.md). Editor guide (Vietnamese): [docs/HUONG_DAN_QUAN_TRI.md](docs/HUONG_DAN_QUAN_TRI.md).

@@ -2,7 +2,7 @@
 
 Ngày: 08/12/2026 · Trạng thái: **đã duyệt 09/12/2026 — hướng A "gần Anthropic"** (mockup Đơn hàng `output/redesign-mockup/orders.html?theme=a`) · Repo: `Landing-page-LAH-admin`
 
-Spec này thay thế quy tắc "giữ thiết kế duyệt 06/11" trong `AGENTS.md` và `ADMIN_DESIGN_SYSTEM.md` **chỉ sau khi người dùng duyệt**. Khi duyệt xong, cập nhật hai file đó cùng đợt triển khai đầu tiên.
+Spec này thay thế quy tắc "giữ thiết kế duyệt 06/11" trong `AGENTS.md` và `docs/ADMIN_DESIGN_SYSTEM.md` **chỉ sau khi người dùng duyệt**. Khi duyệt xong, cập nhật hai file đó cùng đợt triển khai đầu tiên.
 
 ## 1. Bối cảnh và mục tiêu
 
