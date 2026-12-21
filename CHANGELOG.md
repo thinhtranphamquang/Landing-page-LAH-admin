@@ -4,6 +4,9 @@
 
 - Chuyển `ADMIN_DESIGN_SYSTEM.md`, `HUONG_DAN_QUAN_TRI.md` vào `docs/`; `PERFORMANCE_2026-11-18.md` vào `docs/history/`; sửa link. Đồng bộ handoff/hướng dẫn máy mới với FE.
 - Kiểm tra: `npm test` 59/59, build, link Markdown hợp lệ. Chưa deploy.
+## 2026-12-21 — Gỡ email admin khỏi tài liệu
+
+- `docs/DEVELOPMENT_NOTES.md`: bỏ email tài khoản admin (repo public); quyền vẫn do `app_metadata.role` quyết định. Đồng bộ dòng `reports/` trong handoff với BE.
 
 ## 2026-12-09 — Redesign giai đoạn 6: QA và bàn giao
 
